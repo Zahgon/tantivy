@@ -1,22 +1,17 @@
 use std::sync::{Arc, RwLock, Weak};
-
 use crate::FutureResult;
-
 /// Cloneable wrapper for callbacks registered when watching files of a `Directory`.
 #[derive(Clone)]
 pub struct WatchCallback(Arc<dyn Fn() + Sync + Send>);
-
 impl WatchCallback {
     /// Wraps a `Fn()` to create a WatchCallback.
     pub fn new<F: Fn() + Sync + Send + 'static>(op: F) -> Self {
-        WatchCallback(Arc::new(op))
+        panic!("STUB: not implemented");
     }
-
     fn call(&self) {
-        self.0()
+        panic!("STUB: not implemented");
     }
 }
-
 /// Helper struct to implement the watch method in `Directory` implementations.
 ///
 /// It registers callbacks (See `.subscribe(...)`) and
@@ -25,7 +20,6 @@ impl WatchCallback {
 pub struct WatchCallbackList {
     router: RwLock<Vec<Weak<WatchCallback>>>,
 }
-
 /// Controls how long a directory should watch for a file change.
 ///
 /// After all the clones of `WatchHandle` are dropped, the associated will not be called when a
@@ -34,76 +28,37 @@ pub struct WatchCallbackList {
 #[derive(Clone)]
 #[expect(dead_code)]
 pub struct WatchHandle(Arc<WatchCallback>);
-
 impl WatchHandle {
     /// Create a WatchHandle handle.
     pub fn new(watch_callback: Arc<WatchCallback>) -> WatchHandle {
-        WatchHandle(watch_callback)
+        panic!("STUB: not implemented");
     }
-
     /// Returns an empty watch handle.
     ///
     /// This function is only useful when implementing a readonly directory.
     pub fn empty() -> WatchHandle {
-        WatchHandle::new(Arc::new(WatchCallback::new(|| {})))
+        panic!("STUB: not implemented");
     }
 }
-
 impl WatchCallbackList {
     /// Subscribes a new callback and returns a handle that controls the lifetime of the callback.
     pub fn subscribe(&self, watch_callback: WatchCallback) -> WatchHandle {
-        let watch_callback_arc = Arc::new(watch_callback);
-        let watch_callback_weak = Arc::downgrade(&watch_callback_arc);
-        self.router.write().unwrap().push(watch_callback_weak);
-        WatchHandle::new(watch_callback_arc)
+        panic!("STUB: not implemented");
     }
-
     fn list_callback(&self) -> Vec<WatchCallback> {
-        let mut callbacks: Vec<WatchCallback> = vec![];
-        let mut router_wlock = self.router.write().unwrap();
-        let mut i = 0;
-        while i < router_wlock.len() {
-            if let Some(watch) = router_wlock[i].upgrade() {
-                callbacks.push(watch.as_ref().clone());
-                i += 1;
-            } else {
-                router_wlock.swap_remove(i);
-            }
-        }
-        callbacks
+        panic!("STUB: not implemented");
     }
-
     /// Triggers all callbacks
     pub fn broadcast(&self) -> FutureResult<()> {
-        let callbacks = self.list_callback();
-        let (result, sender) = FutureResult::create("One of the callback panicked.");
-        if callbacks.is_empty() {
-            let _ = sender.send(Ok(()));
-            return result;
-        }
-        let spawn_res = std::thread::Builder::new()
-            .name("watch-callbacks".to_string())
-            .spawn(move || {
-                for callback in callbacks {
-                    callback.call();
-                }
-                let _ = sender.send(Ok(()));
-            });
-        if let Err(err) = spawn_res {
-            error!("Failed to spawn thread to call watch callbacks. Cause: {err:?}");
-        }
-        result
+        panic!("STUB: not implemented");
     }
 }
-
 #[cfg(test)]
 mod tests {
     use std::mem;
     use std::sync::atomic::{AtomicUsize, Ordering};
     use std::sync::Arc;
-
     use crate::directory::{WatchCallback, WatchCallbackList};
-
     #[test]
     fn test_watch_event_router_simple() {
         let watch_event_router = WatchCallbackList::default();
@@ -126,7 +81,6 @@ mod tests {
         watch_event_router.broadcast().wait().unwrap();
         assert_eq!(4, counter.load(Ordering::SeqCst));
     }
-
     #[test]
     fn test_watch_event_router_multiple_callback_same_key() {
         let watch_event_router = WatchCallbackList::default();
@@ -151,7 +105,6 @@ mod tests {
         watch_event_router.broadcast().wait().unwrap();
         assert_eq!(32, counter.load(Ordering::SeqCst));
     }
-
     #[test]
     fn test_watch_event_router_multiple_callback_different_key() {
         let watch_event_router = WatchCallbackList::default();

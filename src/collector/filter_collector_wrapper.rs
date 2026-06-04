@@ -1,20 +1,9 @@
-// # Custom collector example
-//
-// This example shows how you can implement your own
-// collector. As an example, we will compute a collector
-// that computes the standard deviation of a given fast field.
-//
-// Of course, you can have a look at the tantivy's built-in collectors
-// such as the `CountCollector` for more examples.
 use std::fmt::Debug;
 use std::marker::PhantomData;
-
 use columnar::{BytesColumn, Column, DynamicColumn, HasAssociatedColumnType};
-
 use crate::collector::{Collector, SegmentCollector};
 use crate::schema::Schema;
 use crate::{DocId, Score, SegmentReader};
-
 /// The `FilterCollector` filters docs using a fast field value and a predicate.
 ///
 /// Only the documents containing at least one value for which the predicate returns `true`
@@ -68,33 +57,30 @@ use crate::{DocId, Score, SegmentReader};
 /// [`FastValue`][crate::fastfield::FastValue] trait, e.g. `u64` but not `&[u8]`.
 /// To filter based on a bytes fast field, use a [`BytesFilterCollector`] instead.
 pub struct FilterCollector<TCollector, TPredicate, TPredicateValue>
-where TPredicate: 'static + Clone
+where
+    TPredicate: 'static + Clone,
 {
     field: String,
     collector: TCollector,
     predicate: TPredicate,
     t_predicate_value: PhantomData<TPredicateValue>,
 }
-
-impl<TCollector, TPredicate, TPredicateValue>
-    FilterCollector<TCollector, TPredicate, TPredicateValue>
+impl<
+    TCollector,
+    TPredicate,
+    TPredicateValue,
+> FilterCollector<TCollector, TPredicate, TPredicateValue>
 where
     TCollector: Collector + Send + Sync,
     TPredicate: Fn(TPredicateValue) -> bool + Send + Sync + Clone,
 {
     /// Create a new `FilterCollector`.
     pub fn new(field: String, predicate: TPredicate, collector: TCollector) -> Self {
-        Self {
-            field,
-            predicate,
-            collector,
-            t_predicate_value: PhantomData,
-        }
+        panic!("STUB: not implemented");
     }
 }
-
 impl<TCollector, TPredicate, TPredicateValue> Collector
-    for FilterCollector<TCollector, TPredicate, TPredicateValue>
+for FilterCollector<TCollector, TPredicate, TPredicateValue>
 where
     TCollector: Collector + Send + Sync,
     TPredicate: 'static + Fn(TPredicateValue) -> bool + Send + Sync + Clone,
@@ -102,46 +88,27 @@ where
     DynamicColumn: Into<Option<columnar::Column<TPredicateValue>>>,
 {
     type Fruit = TCollector::Fruit;
-
     type Child = FilterSegmentCollector<TCollector::Child, TPredicate, TPredicateValue>;
-
     fn check_schema(&self, schema: &Schema) -> crate::Result<()> {
-        self.collector.check_schema(schema)?;
-        Ok(())
+        panic!("STUB: not implemented");
     }
-
     fn for_segment(
         &self,
         segment_local_id: u32,
         segment_reader: &SegmentReader,
     ) -> crate::Result<Self::Child> {
-        let column_opt = segment_reader.fast_fields().column_opt(&self.field)?;
-
-        let segment_collector = self
-            .collector
-            .for_segment(segment_local_id, segment_reader)?;
-
-        Ok(FilterSegmentCollector {
-            column_opt,
-            segment_collector,
-            predicate: self.predicate.clone(),
-            t_predicate_value: PhantomData,
-            filtered_docs: Vec::with_capacity(crate::COLLECT_BLOCK_BUFFER_LEN),
-        })
+        panic!("STUB: not implemented");
     }
-
     fn requires_scoring(&self) -> bool {
-        self.collector.requires_scoring()
+        panic!("STUB: not implemented");
     }
-
     fn merge_fruits(
         &self,
         segment_fruits: Vec<<TCollector::Child as SegmentCollector>::Fruit>,
     ) -> crate::Result<TCollector::Fruit> {
-        self.collector.merge_fruits(segment_fruits)
+        panic!("STUB: not implemented");
     }
 }
-
 pub struct FilterSegmentCollector<TSegmentCollector, TPredicate, TPredicateValue> {
     column_opt: Option<Column<TPredicateValue>>,
     segment_collector: TSegmentCollector,
@@ -149,60 +116,38 @@ pub struct FilterSegmentCollector<TSegmentCollector, TPredicate, TPredicateValue
     t_predicate_value: PhantomData<TPredicateValue>,
     filtered_docs: Vec<DocId>,
 }
-
-impl<TSegmentCollector, TPredicate, TPredicateValue>
-    FilterSegmentCollector<TSegmentCollector, TPredicate, TPredicateValue>
+impl<
+    TSegmentCollector,
+    TPredicate,
+    TPredicateValue,
+> FilterSegmentCollector<TSegmentCollector, TPredicate, TPredicateValue>
 where
     TPredicateValue: PartialOrd + Copy + Debug + Send + Sync + 'static,
     TPredicate: 'static + Fn(TPredicateValue) -> bool + Send + Sync,
 {
     #[inline]
     fn accept_document(&self, doc_id: DocId) -> bool {
-        if let Some(column) = &self.column_opt {
-            for val in column.values_for_doc(doc_id) {
-                if (self.predicate)(val) {
-                    return true;
-                }
-            }
-        }
-        false
+        panic!("STUB: not implemented");
     }
 }
-
 impl<TSegmentCollector, TPredicate, TPredicateValue> SegmentCollector
-    for FilterSegmentCollector<TSegmentCollector, TPredicate, TPredicateValue>
+for FilterSegmentCollector<TSegmentCollector, TPredicate, TPredicateValue>
 where
     TSegmentCollector: SegmentCollector,
     TPredicateValue: HasAssociatedColumnType,
-    TPredicate: 'static + Fn(TPredicateValue) -> bool + Send + Sync, /* DynamicColumn: Into<Option<columnar::Column<TPredicateValue>>> */
+    TPredicate: 'static + Fn(TPredicateValue) -> bool + Send + Sync,
 {
     type Fruit = TSegmentCollector::Fruit;
-
     fn collect(&mut self, doc: u32, score: Score) {
-        if self.accept_document(doc) {
-            self.segment_collector.collect(doc, score);
-        }
+        panic!("STUB: not implemented");
     }
-
     fn collect_block(&mut self, docs: &[DocId]) {
-        self.filtered_docs.clear();
-        for &doc in docs {
-            // TODO: `accept_document` could be further optimized to do batch lookups of column
-            // values for single-valued columns.
-            if self.accept_document(doc) {
-                self.filtered_docs.push(doc);
-            }
-        }
-        if !self.filtered_docs.is_empty() {
-            self.segment_collector.collect_block(&self.filtered_docs);
-        }
+        panic!("STUB: not implemented");
     }
-
     fn harvest(self) -> TSegmentCollector::Fruit {
-        self.segment_collector.harvest()
+        panic!("STUB: not implemented");
     }
 }
-
 /// A variant of the [`FilterCollector`] specialized for bytes fast fields, i.e.
 ///
 /// it transparently wraps an inner [`Collector`] but filters documents
@@ -249,13 +194,13 @@ where
 /// # }
 /// ```
 pub struct BytesFilterCollector<TCollector, TPredicate>
-where TPredicate: 'static + Clone
+where
+    TPredicate: 'static + Clone,
 {
     field: String,
     collector: TCollector,
     predicate: TPredicate,
 }
-
 impl<TCollector, TPredicate> BytesFilterCollector<TCollector, TPredicate>
 where
     TCollector: Collector + Send + Sync,
@@ -263,61 +208,39 @@ where
 {
     /// Create a new `BytesFilterCollector`.
     pub fn new(field: String, predicate: TPredicate, collector: TCollector) -> Self {
-        Self {
-            field,
-            predicate,
-            collector,
-        }
+        panic!("STUB: not implemented");
     }
 }
-
 impl<TCollector, TPredicate> Collector for BytesFilterCollector<TCollector, TPredicate>
 where
     TCollector: Collector + Send + Sync,
     TPredicate: 'static + Fn(&[u8]) -> bool + Send + Sync + Clone,
 {
     type Fruit = TCollector::Fruit;
-
     type Child = BytesFilterSegmentCollector<TCollector::Child, TPredicate>;
-
     fn check_schema(&self, schema: &Schema) -> crate::Result<()> {
-        self.collector.check_schema(schema)
+        panic!("STUB: not implemented");
     }
-
     fn for_segment(
         &self,
         segment_local_id: u32,
         segment_reader: &SegmentReader,
     ) -> crate::Result<Self::Child> {
-        let column_opt = segment_reader.fast_fields().bytes(&self.field)?;
-
-        let segment_collector = self
-            .collector
-            .for_segment(segment_local_id, segment_reader)?;
-
-        Ok(BytesFilterSegmentCollector {
-            column_opt,
-            segment_collector,
-            predicate: self.predicate.clone(),
-            buffer: Vec::new(),
-            filtered_docs: Vec::with_capacity(crate::COLLECT_BLOCK_BUFFER_LEN),
-        })
+        panic!("STUB: not implemented");
     }
-
     fn requires_scoring(&self) -> bool {
-        self.collector.requires_scoring()
+        panic!("STUB: not implemented");
     }
-
     fn merge_fruits(
         &self,
         segment_fruits: Vec<<TCollector::Child as SegmentCollector>::Fruit>,
     ) -> crate::Result<TCollector::Fruit> {
-        self.collector.merge_fruits(segment_fruits)
+        panic!("STUB: not implemented");
     }
 }
-
 pub struct BytesFilterSegmentCollector<TSegmentCollector, TPredicate>
-where TPredicate: 'static
+where
+    TPredicate: 'static,
 {
     column_opt: Option<BytesColumn>,
     segment_collector: TSegmentCollector,
@@ -325,58 +248,33 @@ where TPredicate: 'static
     buffer: Vec<u8>,
     filtered_docs: Vec<DocId>,
 }
-
-impl<TSegmentCollector, TPredicate> BytesFilterSegmentCollector<TSegmentCollector, TPredicate>
+impl<
+    TSegmentCollector,
+    TPredicate,
+> BytesFilterSegmentCollector<TSegmentCollector, TPredicate>
 where
     TSegmentCollector: SegmentCollector,
     TPredicate: 'static + Fn(&[u8]) -> bool + Send + Sync,
 {
     #[inline]
     fn accept_document(&mut self, doc_id: DocId) -> bool {
-        if let Some(column) = &self.column_opt {
-            for ord in column.term_ords(doc_id) {
-                self.buffer.clear();
-
-                let found = column.ord_to_bytes(ord, &mut self.buffer).unwrap_or(false);
-
-                if found && (self.predicate)(&self.buffer) {
-                    return true;
-                }
-            }
-        }
-        false
+        panic!("STUB: not implemented");
     }
 }
-
 impl<TSegmentCollector, TPredicate> SegmentCollector
-    for BytesFilterSegmentCollector<TSegmentCollector, TPredicate>
+for BytesFilterSegmentCollector<TSegmentCollector, TPredicate>
 where
     TSegmentCollector: SegmentCollector,
     TPredicate: 'static + Fn(&[u8]) -> bool + Send + Sync,
 {
     type Fruit = TSegmentCollector::Fruit;
-
     fn collect(&mut self, doc: u32, score: Score) {
-        if self.accept_document(doc) {
-            self.segment_collector.collect(doc, score);
-        }
+        panic!("STUB: not implemented");
     }
-
     fn collect_block(&mut self, docs: &[DocId]) {
-        self.filtered_docs.clear();
-        for &doc in docs {
-            // TODO: `accept_document` could be further optimized to do batch lookups of column
-            // values for single-valued columns.
-            if self.accept_document(doc) {
-                self.filtered_docs.push(doc);
-            }
-        }
-        if !self.filtered_docs.is_empty() {
-            self.segment_collector.collect_block(&self.filtered_docs);
-        }
+        panic!("STUB: not implemented");
     }
-
     fn harvest(self) -> TSegmentCollector::Fruit {
-        self.segment_collector.harvest()
+        panic!("STUB: not implemented");
     }
 }

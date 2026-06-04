@@ -3,31 +3,28 @@ use std::num::{ParseFloatError, ParseIntError};
 use std::ops::Bound;
 use std::str::{FromStr, ParseBoolError};
 use std::sync::Arc;
-
 use base64::engine::general_purpose::STANDARD as BASE64;
 use base64::Engine;
 use itertools::Itertools;
 use query_grammar::{UserInputAst, UserInputBound, UserInputLeaf, UserInputLiteral};
 use rustc_hash::FxHashMap;
 use tantivy_fst::Regex;
-
 use super::logical_ast::*;
 use crate::index::Index;
 use crate::json_utils::convert_to_fast_value_and_append_to_json_term;
 use crate::query::range_query::{is_type_valid_for_fastfield_range_query, RangeQuery};
 use crate::query::{
-    AllQuery, BooleanQuery, BoostQuery, EmptyQuery, FuzzyTermQuery, Occur, PhrasePrefixQuery,
-    PhraseQuery, Query, RegexQuery, TermQuery, TermSetQuery,
+    AllQuery, BooleanQuery, BoostQuery, EmptyQuery, FuzzyTermQuery, Occur,
+    PhrasePrefixQuery, PhraseQuery, Query, RegexQuery, TermQuery, TermSetQuery,
 };
 use crate::schema::{
-    Facet, FacetParseError, Field, FieldType, IndexRecordOption, IntoIpv6Addr, JsonObjectOptions,
-    Schema, Term, TextFieldIndexing, Type,
+    Facet, FacetParseError, Field, FieldType, IndexRecordOption, IntoIpv6Addr,
+    JsonObjectOptions, Schema, Term, TextFieldIndexing, Type,
 };
 use crate::time::format_description::well_known::Rfc3339;
 use crate::time::OffsetDateTime;
 use crate::tokenizer::{TextAnalyzer, TokenizerManager};
 use crate::{DateTime, Score};
-
 /// Possible error that may happen when parsing a query.
 #[derive(Debug, PartialEq, Eq, Error)]
 pub enum QueryParserError {
@@ -105,29 +102,12 @@ pub enum QueryParserError {
     #[error("The ip field is malformed: {0}")]
     IpFormatError(#[from] AddrParseError),
 }
-
 /// Recursively remove empty clause from the AST
 ///
 /// Returns `None` if and only if the `logical_ast` ended up being empty.
 fn trim_ast(logical_ast: LogicalAst) -> Option<LogicalAst> {
-    match logical_ast {
-        LogicalAst::Clause(children) => {
-            let trimmed_children = children
-                .into_iter()
-                .flat_map(|(occur, child)| {
-                    trim_ast(child).map(|trimmed_child| (occur, trimmed_child))
-                })
-                .collect::<Vec<_>>();
-            if trimmed_children.is_empty() {
-                None
-            } else {
-                Some(LogicalAst::Clause(trimmed_children))
-            }
-        }
-        _ => Some(logical_ast),
-    }
+    panic!("STUB: not implemented");
 }
-
 /// Tantivy's Query parser
 ///
 /// The language covered by the current parser is extremely simple.
@@ -210,43 +190,24 @@ pub struct QueryParser {
     fuzzy: FxHashMap<Field, Fuzzy>,
     regexes_allowed: bool,
 }
-
 #[derive(Clone)]
 struct Fuzzy {
     prefix: bool,
     distance: u8,
     transpose_cost_one: bool,
 }
-
 fn all_negative(ast: &LogicalAst) -> bool {
-    match ast {
-        LogicalAst::Leaf(_) => false,
-        LogicalAst::Boost(ref child_ast, _) => all_negative(child_ast),
-        LogicalAst::Clause(children) => children
-            .iter()
-            .all(|(ref occur, child)| (*occur == Occur::MustNot) || all_negative(child)),
-    }
+    panic!("STUB: not implemented");
 }
-
-// Make an all-negative ast into a normal ast. Must not be used on an already okay ast.
 fn make_non_negative(ast: &mut LogicalAst) {
-    match ast {
-        LogicalAst::Leaf(_) => (),
-        LogicalAst::Boost(ref mut child_ast, _) => make_non_negative(child_ast),
-        LogicalAst::Clause(children) => children.push((Occur::Should, LogicalLiteral::All.into())),
-    }
+    panic!("STUB: not implemented");
 }
-
 /// Similar to the try/? macro, but returns a tuple of (None, Vec<Error>) instead of Err(Error)
 macro_rules! try_tuple {
-    ($expr:expr) => {{
-        match $expr {
-            Ok(val) => val,
-            Err(e) => return (None, vec![e.into()]),
-        }
-    }};
+    ($expr:expr) => {
+        { match $expr { Ok(val) => val, Err(e) => return (None, vec![e.into()]), } }
+    };
 }
-
 impl QueryParser {
     /// Creates a `QueryParser`, given
     /// * schema - index Schema
@@ -256,39 +217,28 @@ impl QueryParser {
         default_fields: Vec<Field>,
         tokenizer_manager: TokenizerManager,
     ) -> QueryParser {
-        QueryParser {
-            schema,
-            default_fields,
-            tokenizer_manager,
-            conjunction_by_default: false,
-            boost: Default::default(),
-            fuzzy: Default::default(),
-            regexes_allowed: false,
-        }
+        panic!("STUB: not implemented");
     }
-
-    // Splits a full_path as written in a query, into a field name and a
-    // json path.
-    pub(crate) fn split_full_path<'a>(&self, full_path: &'a str) -> Option<(Field, &'a str)> {
-        self.schema.find_field(full_path)
+    pub(crate) fn split_full_path<'a>(
+        &self,
+        full_path: &'a str,
+    ) -> Option<(Field, &'a str)> {
+        panic!("STUB: not implemented");
     }
-
     /// Creates a `QueryParser`, given
     ///  * an index
     ///  * a set of default fields used to search if no field is specifically defined in the query.
     pub fn for_index(index: &Index, default_fields: Vec<Field>) -> QueryParser {
-        QueryParser::new(index.schema(), default_fields, index.tokenizers().clone())
+        panic!("STUB: not implemented");
     }
-
     /// Set the default way to compose queries to a conjunction.
     ///
     /// By default, the query `happy tax payer` is equivalent to the query
     /// `happy OR tax OR payer`. After calling `.set_conjunction_by_default()`
     /// `happy tax payer` will be interpreted by the parser as `happy AND tax AND payer`.
     pub fn set_conjunction_by_default(&mut self) {
-        self.conjunction_by_default = true;
+        panic!("STUB: not implemented");
     }
-
     /// Sets a boost for a specific field.
     ///
     /// The parse query will automatically boost this field.
@@ -297,9 +247,8 @@ impl QueryParser {
     /// the two boosts (the one defined in the query, and the one defined in the `QueryParser`)
     /// are multiplied together.
     pub fn set_field_boost(&mut self, field: Field, boost: Score) {
-        self.boost.insert(field, boost);
+        panic!("STUB: not implemented");
     }
-
     /// Sets the given [field][`Field`] to use [fuzzy term queries][`FuzzyTermQuery`]
     ///
     /// If set, the parse will produce queries using fuzzy term queries
@@ -314,30 +263,19 @@ impl QueryParser {
         distance: u8,
         transpose_cost_one: bool,
     ) {
-        self.fuzzy.insert(
-            field,
-            Fuzzy {
-                prefix,
-                distance,
-                transpose_cost_one,
-            },
-        );
+        panic!("STUB: not implemented");
     }
-
     /// Allow regexes in queries
     pub fn allow_regexes(&mut self) {
-        self.regexes_allowed = true;
+        panic!("STUB: not implemented");
     }
-
     /// Parse a query
     ///
     /// Note that `parse_query` returns an error if the input
     /// is not a valid query.
     pub fn parse_query(&self, query: &str) -> Result<Box<dyn Query>, QueryParserError> {
-        let logical_ast = self.parse_query_to_logical_ast(query)?;
-        Ok(convert_to_query(&self.fuzzy, logical_ast))
+        panic!("STUB: not implemented");
     }
-
     /// Parse a query leniently
     ///
     /// This variant parses invalid query on a best effort basis. If some part of the query can't
@@ -346,11 +284,12 @@ impl QueryParser {
     /// turned into a "match-nothing" subquery.
     ///
     /// In case it encountered such issues, they are reported as a Vec of errors.
-    pub fn parse_query_lenient(&self, query: &str) -> (Box<dyn Query>, Vec<QueryParserError>) {
-        let (logical_ast, errors) = self.parse_query_to_logical_ast_lenient(query);
-        (convert_to_query(&self.fuzzy, logical_ast), errors)
+    pub fn parse_query_lenient(
+        &self,
+        query: &str,
+    ) -> (Box<dyn Query>, Vec<QueryParserError>) {
+        panic!("STUB: not implemented");
     }
-
     /// Build a query from an already parsed user input AST
     ///
     /// This can be useful if the user input AST parsed using [`query_grammar`]
@@ -360,13 +299,8 @@ impl QueryParser {
         &self,
         user_input_ast: UserInputAst,
     ) -> Result<Box<dyn Query>, QueryParserError> {
-        let (logical_ast, mut err) = self.compute_logical_ast_lenient(user_input_ast);
-        if !err.is_empty() {
-            return Err(err.swap_remove(0));
-        }
-        Ok(convert_to_query(&self.fuzzy, logical_ast))
+        panic!("STUB: not implemented");
     }
-
     /// Build leniently a query from an already parsed user input AST.
     ///
     /// See also [`QueryParser::build_query_from_user_input_ast`]
@@ -374,159 +308,36 @@ impl QueryParser {
         &self,
         user_input_ast: UserInputAst,
     ) -> (Box<dyn Query>, Vec<QueryParserError>) {
-        let (logical_ast, errors) = self.compute_logical_ast_lenient(user_input_ast);
-        (convert_to_query(&self.fuzzy, logical_ast), errors)
+        panic!("STUB: not implemented");
     }
-
     /// Parse the user query into an AST.
-    fn parse_query_to_logical_ast(&self, query: &str) -> Result<LogicalAst, QueryParserError> {
-        let user_input_ast = query_grammar::parse_query(query)
-            .map_err(|_| QueryParserError::SyntaxError(query.to_string()))?;
-        let (ast, mut err) = self.compute_logical_ast_lenient(user_input_ast);
-        if !err.is_empty() {
-            return Err(err.swap_remove(0));
-        }
-        Ok(ast.simplify())
+    fn parse_query_to_logical_ast(
+        &self,
+        query: &str,
+    ) -> Result<LogicalAst, QueryParserError> {
+        panic!("STUB: not implemented");
     }
-
     /// Parse the user query into an AST.
     fn parse_query_to_logical_ast_lenient(
         &self,
         query: &str,
     ) -> (LogicalAst, Vec<QueryParserError>) {
-        let (user_input_ast, errors) = query_grammar::parse_query_lenient(query);
-        let mut errors: Vec<_> = errors
-            .into_iter()
-            .map(|error| {
-                QueryParserError::SyntaxError(format!(
-                    "{} at position {}",
-                    error.message, error.pos
-                ))
-            })
-            .collect();
-        let (ast, mut ast_errors) = self.compute_logical_ast_lenient(user_input_ast);
-        errors.append(&mut ast_errors);
-        (ast, errors)
+        panic!("STUB: not implemented");
     }
-
     fn compute_logical_ast_lenient(
         &self,
         user_input_ast: UserInputAst,
     ) -> (LogicalAst, Vec<QueryParserError>) {
-        let (mut ast, mut err) = self.compute_logical_ast_with_occur_lenient(user_input_ast);
-        if let LogicalAst::Clause(children) = &ast {
-            if children.is_empty() {
-                return (ast, err);
-            }
-        }
-        if all_negative(&ast) {
-            err.push(QueryParserError::AllButQueryForbidden);
-            make_non_negative(&mut ast);
-        }
-        (ast, err)
+        panic!("STUB: not implemented");
     }
-
     fn compute_boundary_term(
         &self,
         field: Field,
         json_path: &str,
         phrase: &str,
     ) -> Result<Term, QueryParserError> {
-        let field_entry = self.schema.get_field_entry(field);
-        let field_type = field_entry.field_type();
-        let field_supports_ff_range_queries = field_type.is_fast()
-            && is_type_valid_for_fastfield_range_query(field_type.value_type());
-
-        if !field_type.is_indexed() && !field_supports_ff_range_queries {
-            return Err(QueryParserError::FieldNotIndexed(
-                field_entry.name().to_string(),
-            ));
-        }
-        if !json_path.is_empty() && field_type.value_type() != Type::Json {
-            return Err(QueryParserError::UnsupportedQuery(format!(
-                "Json path is not supported for field {:?}",
-                field_entry.name()
-            )));
-        }
-        match *field_type {
-            FieldType::U64(_) => {
-                let val: u64 = u64::from_str(phrase)?;
-                Ok(Term::from_field_u64(field, val))
-            }
-            FieldType::I64(_) => {
-                let val: i64 = i64::from_str(phrase)?;
-                Ok(Term::from_field_i64(field, val))
-            }
-            FieldType::F64(_) => {
-                let val: f64 = f64::from_str(phrase)?;
-                Ok(Term::from_field_f64(field, val))
-            }
-            FieldType::Bool(_) => {
-                let val: bool = bool::from_str(phrase)?;
-                Ok(Term::from_field_bool(field, val))
-            }
-            FieldType::Date(_) => {
-                let dt = OffsetDateTime::parse(phrase, &Rfc3339)?;
-                Ok(Term::from_field_date(field, DateTime::from_utc(dt)))
-            }
-            FieldType::Str(ref str_options) => {
-                let option = str_options.get_indexing_options().ok_or_else(|| {
-                    // This should have been seen earlier really.
-                    QueryParserError::FieldNotIndexed(field_entry.name().to_string())
-                })?;
-                let mut text_analyzer =
-                    self.tokenizer_manager
-                        .get(option.tokenizer())
-                        .ok_or_else(|| QueryParserError::UnknownTokenizer {
-                            field: field_entry.name().to_string(),
-                            tokenizer: option.tokenizer().to_string(),
-                        })?;
-                let mut terms: Vec<Term> = Vec::new();
-                let mut token_stream = text_analyzer.token_stream(phrase);
-                token_stream.process(&mut |token| {
-                    let term = Term::from_field_text(field, &token.text);
-                    terms.push(term);
-                });
-                if terms.len() != 1 {
-                    return Err(QueryParserError::UnsupportedQuery(format!(
-                        "Range query boundary cannot have multiple tokens: {phrase:?} [{terms:?}]."
-                    )));
-                }
-                Ok(terms.into_iter().next().unwrap())
-            }
-            FieldType::JsonObject(ref json_options) => {
-                let mut term = Term::from_field_json_path(
-                    field,
-                    json_path,
-                    json_options.is_expand_dots_enabled(),
-                );
-                if let Some(term) =
-                    // Try to convert the phrase to a fast value
-                    convert_to_fast_value_and_append_to_json_term(&term, phrase, false)
-                {
-                    Ok(term)
-                } else {
-                    term.append_type_and_str(phrase);
-                    Ok(term)
-                }
-            }
-            FieldType::Facet(_) => match Facet::from_text(phrase) {
-                Ok(facet) => Ok(Term::from_facet(field, &facet)),
-                Err(e) => Err(QueryParserError::from(e)),
-            },
-            FieldType::Bytes(_) => {
-                let bytes = BASE64
-                    .decode(phrase)
-                    .map_err(QueryParserError::ExpectedBase64)?;
-                Ok(Term::from_field_bytes(field, &bytes))
-            }
-            FieldType::IpAddr(_) => {
-                let ip_v6 = IpAddr::from_str(phrase)?.into_ipv6_addr();
-                Ok(Term::from_field_ip_addr(field, ip_v6))
-            }
-        }
+        panic!("STUB: not implemented");
     }
-
     fn compute_logical_ast_for_leaf(
         &self,
         field: Field,
@@ -535,169 +346,32 @@ impl QueryParser {
         slop: u32,
         prefix: bool,
     ) -> Result<Vec<LogicalLiteral>, QueryParserError> {
-        let field_entry = self.schema.get_field_entry(field);
-        let field_type = field_entry.field_type();
-        let field_name = field_entry.name();
-        if !field_type.is_indexed() {
-            return Err(QueryParserError::FieldNotIndexed(field_name.to_string()));
-        }
-        if field_type.value_type() != Type::Json && !json_path.is_empty() {
-            let field_name = self.schema.get_field_name(field);
-            return Err(QueryParserError::FieldDoesNotExist(format!(
-                "{field_name}.{json_path}"
-            )));
-        }
-        match *field_type {
-            FieldType::U64(_) => {
-                let val: u64 = u64::from_str(phrase)?;
-                let i64_term = Term::from_field_u64(field, val);
-                Ok(vec![LogicalLiteral::Term(i64_term)])
-            }
-            FieldType::I64(_) => {
-                let val: i64 = i64::from_str(phrase)?;
-                let i64_term = Term::from_field_i64(field, val);
-                Ok(vec![LogicalLiteral::Term(i64_term)])
-            }
-            FieldType::F64(_) => {
-                let val: f64 = f64::from_str(phrase)?;
-                let f64_term = Term::from_field_f64(field, val);
-                Ok(vec![LogicalLiteral::Term(f64_term)])
-            }
-            FieldType::Bool(_) => {
-                let val: bool = bool::from_str(phrase)?;
-                let bool_term = Term::from_field_bool(field, val);
-                Ok(vec![LogicalLiteral::Term(bool_term)])
-            }
-            FieldType::Date(_) => {
-                let dt = OffsetDateTime::parse(phrase, &Rfc3339)?;
-                let dt_term = Term::from_field_date_for_search(field, DateTime::from_utc(dt));
-                Ok(vec![LogicalLiteral::Term(dt_term)])
-            }
-            FieldType::Str(ref str_options) => {
-                let indexing_options = str_options.get_indexing_options().ok_or_else(|| {
-                    // This should have been seen earlier really.
-                    QueryParserError::FieldNotIndexed(field_name.to_string())
-                })?;
-                let mut text_analyzer = self
-                    .tokenizer_manager
-                    .get(indexing_options.tokenizer())
-                    .ok_or_else(|| QueryParserError::UnknownTokenizer {
-                        field: field_name.to_string(),
-                        tokenizer: indexing_options.tokenizer().to_string(),
-                    })?;
-                Ok(generate_literals_for_str(
-                    field_name,
-                    field,
-                    phrase,
-                    slop,
-                    prefix,
-                    indexing_options,
-                    &mut text_analyzer,
-                )?
-                .into_iter()
-                .collect())
-            }
-            FieldType::JsonObject(ref json_options) => generate_literals_for_json_object(
-                field_name,
-                field,
-                json_path,
-                phrase,
-                &self.tokenizer_manager,
-                json_options,
-            ),
-            FieldType::Facet(_) => match Facet::from_text(phrase) {
-                Ok(facet) => {
-                    let facet_term = Term::from_facet(field, &facet);
-                    Ok(vec![LogicalLiteral::Term(facet_term)])
-                }
-                Err(e) => Err(QueryParserError::from(e)),
-            },
-            FieldType::Bytes(_) => {
-                let bytes = BASE64
-                    .decode(phrase)
-                    .map_err(QueryParserError::ExpectedBase64)?;
-                let bytes_term = Term::from_field_bytes(field, &bytes);
-                Ok(vec![LogicalLiteral::Term(bytes_term)])
-            }
-            FieldType::IpAddr(_) => {
-                let ip_v6 = IpAddr::from_str(phrase)?.into_ipv6_addr();
-                let term = Term::from_field_ip_addr(field, ip_v6);
-                Ok(vec![LogicalLiteral::Term(term)])
-            }
-        }
+        panic!("STUB: not implemented");
     }
-
     fn default_occur(&self) -> Occur {
-        if self.conjunction_by_default {
-            Occur::Must
-        } else {
-            Occur::Should
-        }
+        panic!("STUB: not implemented");
     }
-
     fn resolve_bound(
         &self,
         field: Field,
         json_path: &str,
         bound: &UserInputBound,
     ) -> Result<Bound<Term>, QueryParserError> {
-        if bound.term_str() == "*" {
-            return Ok(Bound::Unbounded);
-        }
-        let term = self.compute_boundary_term(field, json_path, bound.term_str())?;
-        match *bound {
-            UserInputBound::Inclusive(_) => Ok(Bound::Included(term)),
-            UserInputBound::Exclusive(_) => Ok(Bound::Excluded(term)),
-            UserInputBound::Unbounded => Ok(Bound::Unbounded),
-        }
+        panic!("STUB: not implemented");
     }
-
     fn compute_logical_ast_with_occur_lenient(
         &self,
         user_input_ast: UserInputAst,
     ) -> (LogicalAst, Vec<QueryParserError>) {
-        match user_input_ast {
-            UserInputAst::Clause(sub_queries) => {
-                let default_occur = self.default_occur();
-                let mut logical_sub_queries: Vec<(Occur, LogicalAst)> = Vec::new();
-                let mut errors = Vec::new();
-                for (occur_opt, sub_ast) in sub_queries {
-                    let (sub_ast, mut sub_errors) =
-                        self.compute_logical_ast_with_occur_lenient(sub_ast);
-                    let occur = occur_opt.unwrap_or(default_occur);
-                    logical_sub_queries.push((occur, sub_ast));
-                    errors.append(&mut sub_errors);
-                }
-                (LogicalAst::Clause(logical_sub_queries), errors)
-            }
-            UserInputAst::Boost(ast, boost) => {
-                let (ast, errors) = self.compute_logical_ast_with_occur_lenient(*ast);
-                (ast.boost(boost.into_inner() as Score), errors)
-            }
-            UserInputAst::Leaf(leaf) => {
-                let (ast, errors) = self.compute_logical_ast_from_leaf_lenient(*leaf);
-                // if the error is not recoverable, replace it with an empty clause. We will end up
-                // trimming those later
-                (
-                    ast.unwrap_or_else(|| LogicalAst::Clause(Vec::new())),
-                    errors,
-                )
-            }
-        }
+        panic!("STUB: not implemented");
     }
-
     fn field_boost(&self, field: Field) -> Score {
-        self.boost.get(&field).cloned().unwrap_or(1.0)
+        panic!("STUB: not implemented");
     }
-
     fn default_indexed_json_fields(&self) -> impl Iterator<Item = Field> + '_ {
-        let schema = self.schema.clone();
-        self.default_fields.iter().cloned().filter(move |field| {
-            let field_type = schema.get_field_entry(*field).field_type();
-            field_type.value_type() == Type::Json && field_type.is_indexed()
-        })
+        panic!("STUB: not implemented");
+        #[allow(unreachable_code)] std::iter::empty::<Field>()
     }
-
     /// Given a literal, returns the list of terms that should be searched.
     ///
     /// The terms are identified by a triplet:
@@ -711,7 +385,6 @@ impl QueryParser {
     ///
     /// The way we split the full field path into (field_name, field_path) can be ambiguous,
     /// because field_names can contain "." themselves.
-    // For instance if a field is named `one.two` and another one is named `one`,
     /// should `one.two:three` target `one.two` with field path `` or or `one` with
     /// the field path `two`.
     ///
@@ -722,239 +395,21 @@ impl QueryParser {
         &self,
         literal: &'a UserInputLiteral,
     ) -> Result<Vec<(Field, &'a str, &'a str)>, QueryParserError> {
-        let full_path = if let Some(full_path) = &literal.field_name {
-            full_path
-        } else {
-            // The user did not specify any path...
-            // We simply target default fields.
-            if self.default_fields.is_empty() {
-                return Err(QueryParserError::NoDefaultFieldDeclared);
-            }
-            return Ok(self
-                .default_fields
-                .iter()
-                .map(|default_field| (*default_field, "", literal.phrase.as_str()))
-                .collect::<Vec<(Field, &str, &str)>>());
-        };
-        if let Some((field, path)) = self.split_full_path(full_path) {
-            return Ok(vec![(field, path, literal.phrase.as_str())]);
-        }
-        // We need to add terms associated with json default fields.
-        let triplets: Vec<(Field, &str, &str)> = self
-            .default_indexed_json_fields()
-            .map(|json_field| (json_field, full_path.as_str(), literal.phrase.as_str()))
-            .collect();
-        if triplets.is_empty() {
-            return Err(QueryParserError::FieldDoesNotExist(full_path.to_string()));
-        }
-        Ok(triplets)
+        panic!("STUB: not implemented");
     }
-
     fn compute_logical_ast_from_leaf_lenient(
         &self,
         leaf: UserInputLeaf,
     ) -> (Option<LogicalAst>, Vec<QueryParserError>) {
-        match leaf {
-            UserInputLeaf::Literal(literal) => {
-                let term_phrases: Vec<(Field, &str, &str)> =
-                    try_tuple!(self.compute_path_triplets_for_literal(&literal));
-                let mut asts: Vec<LogicalAst> = Vec::new();
-                let mut errors: Vec<QueryParserError> = Vec::new();
-                for (field, json_path, phrase) in term_phrases {
-                    let unboosted_asts = match self.compute_logical_ast_for_leaf(
-                        field,
-                        json_path,
-                        phrase,
-                        literal.slop,
-                        literal.prefix,
-                    ) {
-                        Ok(asts) => asts,
-                        Err(e) => {
-                            errors.push(e);
-                            continue;
-                        }
-                    };
-                    for ast in unboosted_asts {
-                        // Apply some field specific boost defined at the query parser level.
-                        let boost = self.field_boost(field);
-                        asts.push(LogicalAst::Leaf(Box::new(ast)).boost(boost));
-                    }
-                }
-                if !asts.is_empty() {
-                    // if some fields failed but other succeeded, we consider this a success, it
-                    // probably means the default_fields contains
-                    // text and non-text fields, and the non-text ones failed
-                    errors.clear();
-                }
-                let result_ast: LogicalAst = if asts.len() == 1 {
-                    asts.into_iter().next().unwrap()
-                } else {
-                    LogicalAst::Clause(asts.into_iter().map(|ast| (Occur::Should, ast)).collect())
-                };
-                (Some(result_ast), errors)
-            }
-            UserInputLeaf::All => (
-                Some(LogicalAst::Leaf(Box::new(LogicalLiteral::All))),
-                Vec::new(),
-            ),
-            UserInputLeaf::Range {
-                field: full_field_opt,
-                lower,
-                upper,
-            } => {
-                let Some(full_path) = full_field_opt else {
-                    return (
-                        None,
-                        vec![QueryParserError::UnsupportedQuery(
-                            "Range query need to target a specific field.".to_string(),
-                        )],
-                    );
-                };
-                let (field, json_path) = try_tuple!(self
-                    .split_full_path(&full_path)
-                    .ok_or_else(|| QueryParserError::FieldDoesNotExist(full_path.clone())));
-                let mut errors = Vec::new();
-                let lower = match self.resolve_bound(field, json_path, &lower) {
-                    Ok(bound) => bound,
-                    Err(error) => {
-                        errors.push(error);
-                        Bound::Unbounded
-                    }
-                };
-                let upper = match self.resolve_bound(field, json_path, &upper) {
-                    Ok(bound) => bound,
-                    Err(error) => {
-                        errors.push(error);
-                        Bound::Unbounded
-                    }
-                };
-                if lower == Bound::Unbounded && upper == Bound::Unbounded {
-                    // this range is useless, either because a user requested [* TO *], or because
-                    // we failed to parse something. Either way, there is no point emitting it
-                    return (None, errors);
-                }
-                let logical_ast =
-                    LogicalAst::Leaf(Box::new(LogicalLiteral::Range { lower, upper }));
-                (Some(logical_ast), errors)
-            }
-            UserInputLeaf::Set {
-                field: full_field_opt,
-                elements,
-            } => {
-                let full_path = try_tuple!(full_field_opt.ok_or_else(|| {
-                    QueryParserError::UnsupportedQuery(
-                        "Range query need to target a specific field.".to_string(),
-                    )
-                }));
-                let (field, json_path) = try_tuple!(self
-                    .split_full_path(&full_path)
-                    .ok_or_else(|| QueryParserError::FieldDoesNotExist(full_path.clone())));
-                let (elements, errors) = elements
-                    .into_iter()
-                    .map(|element| self.compute_boundary_term(field, json_path, &element))
-                    .partition_result();
-                let logical_ast = LogicalAst::Leaf(Box::new(LogicalLiteral::Set { elements }));
-                (Some(logical_ast), errors)
-            }
-            UserInputLeaf::Exists { .. } => (
-                None,
-                vec![QueryParserError::UnsupportedQuery(
-                    "Range query need to target a specific field.".to_string(),
-                )],
-            ),
-            UserInputLeaf::Regex { field, pattern } => {
-                if !self.regexes_allowed {
-                    return (
-                        None,
-                        vec![QueryParserError::UnsupportedQuery(
-                            "Regex queries are not allowed.".to_string(),
-                        )],
-                    );
-                }
-                let full_path = try_tuple!(field.ok_or_else(|| {
-                    QueryParserError::UnsupportedQuery(
-                        "Regex query need to target a specific field.".to_string(),
-                    )
-                }));
-                let (field, json_path) = try_tuple!(self
-                    .split_full_path(&full_path)
-                    .ok_or_else(|| QueryParserError::FieldDoesNotExist(full_path.clone())));
-                if !json_path.is_empty() {
-                    return (
-                        None,
-                        vec![QueryParserError::UnsupportedQuery(
-                            "Regex query does not support json paths.".to_string(),
-                        )],
-                    );
-                }
-                if !matches!(
-                    self.schema.get_field_entry(field).field_type(),
-                    FieldType::Str(_)
-                ) {
-                    return (
-                        None,
-                        vec![QueryParserError::UnsupportedQuery(
-                            "Regex query only supported on text fields".to_string(),
-                        )],
-                    );
-                }
-                let pattern = try_tuple!(Regex::new(&pattern).map_err(|e| {
-                    QueryParserError::UnsupportedQuery(format!("Invalid regex: {e}"))
-                }));
-                let logical_ast = LogicalAst::Leaf(Box::new(LogicalLiteral::Regex {
-                    pattern: Arc::new(pattern),
-                    field,
-                }));
-                (Some(logical_ast), Vec::new())
-            }
-        }
+        panic!("STUB: not implemented");
     }
 }
-
 fn convert_literal_to_query(
     fuzzy: &FxHashMap<Field, Fuzzy>,
     logical_literal: LogicalLiteral,
 ) -> Box<dyn Query> {
-    match logical_literal {
-        LogicalLiteral::Term(term) => {
-            if let Some(fuzzy) = fuzzy.get(&term.field()) {
-                if fuzzy.prefix {
-                    Box::new(FuzzyTermQuery::new_prefix(
-                        term,
-                        fuzzy.distance,
-                        fuzzy.transpose_cost_one,
-                    ))
-                } else {
-                    Box::new(FuzzyTermQuery::new(
-                        term,
-                        fuzzy.distance,
-                        fuzzy.transpose_cost_one,
-                    ))
-                }
-            } else {
-                Box::new(TermQuery::new(term, IndexRecordOption::WithFreqs))
-            }
-        }
-        LogicalLiteral::Phrase {
-            terms,
-            slop,
-            prefix,
-        } => {
-            if prefix {
-                Box::new(PhrasePrefixQuery::new_with_offset(terms))
-            } else {
-                Box::new(PhraseQuery::new_with_offset_and_slop(terms, slop))
-            }
-        }
-        LogicalLiteral::Range { lower, upper } => Box::new(RangeQuery::new(lower, upper)),
-        LogicalLiteral::Set { elements, .. } => Box::new(TermSetQuery::new(elements)),
-        LogicalLiteral::All => Box::new(AllQuery),
-        LogicalLiteral::Regex { pattern, field } => {
-            Box::new(RegexQuery::from_regex(pattern, field))
-        }
-    }
+    panic!("STUB: not implemented");
 }
-
 fn generate_literals_for_str(
     field_name: &str,
     field: Field,
@@ -964,37 +419,8 @@ fn generate_literals_for_str(
     indexing_options: &TextFieldIndexing,
     text_analyzer: &mut TextAnalyzer,
 ) -> Result<Option<LogicalLiteral>, QueryParserError> {
-    let mut terms: Vec<(usize, Term)> = Vec::new();
-    let mut token_stream = text_analyzer.token_stream(phrase);
-    token_stream.process(&mut |token| {
-        let term = Term::from_field_text(field, &token.text);
-        terms.push((token.position, term));
-    });
-    if terms.len() <= 1 {
-        if prefix {
-            return Err(QueryParserError::PhrasePrefixRequiresAtLeastTwoTerms {
-                phrase: phrase.to_owned(),
-                tokenizer: indexing_options.tokenizer().to_owned(),
-            });
-        }
-        let term_literal_opt = terms
-            .into_iter()
-            .next()
-            .map(|(_, term)| LogicalLiteral::Term(term));
-        return Ok(term_literal_opt);
-    }
-    if !indexing_options.index_option().has_positions() {
-        return Err(QueryParserError::FieldDoesNotHavePositionsIndexed(
-            field_name.to_string(),
-        ));
-    }
-    Ok(Some(LogicalLiteral::Phrase {
-        terms,
-        slop,
-        prefix,
-    }))
+    panic!("STUB: not implemented");
 }
-
 fn generate_literals_for_json_object(
     field_name: &str,
     field: Field,
@@ -1003,98 +429,28 @@ fn generate_literals_for_json_object(
     tokenizer_manager: &TokenizerManager,
     json_options: &JsonObjectOptions,
 ) -> Result<Vec<LogicalLiteral>, QueryParserError> {
-    let text_options = json_options.get_text_indexing_options().ok_or_else(|| {
-        // This should have been seen earlier really.
-        QueryParserError::FieldNotIndexed(field_name.to_string())
-    })?;
-    let mut text_analyzer = tokenizer_manager
-        .get(text_options.tokenizer())
-        .ok_or_else(|| QueryParserError::UnknownTokenizer {
-            field: field_name.to_string(),
-            tokenizer: text_options.tokenizer().to_string(),
-        })?;
-    let index_record_option = text_options.index_option();
-    let mut logical_literals = Vec::new();
-
-    let get_term_with_path =
-        || Term::from_field_json_path(field, json_path, json_options.is_expand_dots_enabled());
-
-    // Try to convert the phrase to a fast value
-    if let Some(term) =
-        convert_to_fast_value_and_append_to_json_term(&get_term_with_path(), phrase, true)
-    {
-        logical_literals.push(LogicalLiteral::Term(term));
-    }
-
-    // Try to tokenize the phrase and create Terms.
-    let mut positions_and_terms = Vec::<(usize, Term)>::new();
-    let mut token_stream = text_analyzer.token_stream(phrase);
-    token_stream.process(&mut |token| {
-        let mut term = get_term_with_path();
-        term.append_type_and_str(&token.text);
-        positions_and_terms.push((token.position, term.clone()));
-    });
-
-    if positions_and_terms.len() <= 1 {
-        for (_, term) in positions_and_terms {
-            logical_literals.push(LogicalLiteral::Term(term));
-        }
-        return Ok(logical_literals);
-    }
-    if !index_record_option.has_positions() {
-        return Err(QueryParserError::FieldDoesNotHavePositionsIndexed(
-            field_name.to_string(),
-        ));
-    }
-    logical_literals.push(LogicalLiteral::Phrase {
-        terms: positions_and_terms,
-        slop: 0,
-        prefix: false,
-    });
-    Ok(logical_literals)
+    panic!("STUB: not implemented");
 }
-
-fn convert_to_query(fuzzy: &FxHashMap<Field, Fuzzy>, logical_ast: LogicalAst) -> Box<dyn Query> {
-    match trim_ast(logical_ast) {
-        Some(LogicalAst::Clause(trimmed_clause)) => {
-            let occur_subqueries = trimmed_clause
-                .into_iter()
-                .map(|(occur, subquery)| (occur, convert_to_query(fuzzy, subquery)))
-                .collect::<Vec<_>>();
-            assert!(
-                !occur_subqueries.is_empty(),
-                "Should not be empty after trimming"
-            );
-            Box::new(BooleanQuery::new(occur_subqueries))
-        }
-        Some(LogicalAst::Leaf(trimmed_logical_literal)) => {
-            convert_literal_to_query(fuzzy, *trimmed_logical_literal)
-        }
-        Some(LogicalAst::Boost(ast, boost)) => {
-            let query = convert_to_query(fuzzy, *ast);
-            let boosted_query = BoostQuery::new(query, boost);
-            Box::new(boosted_query)
-        }
-        None => Box::new(EmptyQuery),
-    }
+fn convert_to_query(
+    fuzzy: &FxHashMap<Field, Fuzzy>,
+    logical_ast: LogicalAst,
+) -> Box<dyn Query> {
+    panic!("STUB: not implemented");
 }
-
 #[cfg(test)]
 mod test {
     use matches::assert_matches;
-
     use super::super::logical_ast::*;
     use super::{QueryParser, QueryParserError};
     use crate::query::Query;
     use crate::schema::{
-        FacetOptions, Field, IndexRecordOption, Schema, Term, TextFieldIndexing, TextOptions, FAST,
-        INDEXED, STORED, STRING, TEXT,
+        FacetOptions, Field, IndexRecordOption, Schema, Term, TextFieldIndexing,
+        TextOptions, FAST, INDEXED, STORED, STRING, TEXT,
     };
     use crate::tokenizer::{
         LowerCaser, SimpleTokenizer, StopWordFilter, TextAnalyzer, TokenizerManager,
     };
     use crate::Index;
-
     fn make_schema() -> Schema {
         let mut schema_builder = Schema::builder();
         let text_field_indexing = TextFieldIndexing::default()
@@ -1124,28 +480,28 @@ mod test {
         schema_builder.add_u64_field("u64_ff", FAST);
         schema_builder.build()
     }
-
-    fn make_query_parser_with_default_fields(default_fields: &[&'static str]) -> QueryParser {
+    fn make_query_parser_with_default_fields(
+        default_fields: &[&'static str],
+    ) -> QueryParser {
         let schema = make_schema();
         let default_fields: Vec<Field> = default_fields
             .iter()
             .flat_map(|field_name| schema.get_field(field_name))
             .collect();
         let tokenizer_manager = TokenizerManager::default();
-        tokenizer_manager.register(
-            "en_with_stop_words",
-            TextAnalyzer::builder(SimpleTokenizer::default())
-                .filter(LowerCaser)
-                .filter(StopWordFilter::remove(vec!["the".to_string()]))
-                .build(),
-        );
+        tokenizer_manager
+            .register(
+                "en_with_stop_words",
+                TextAnalyzer::builder(SimpleTokenizer::default())
+                    .filter(LowerCaser)
+                    .filter(StopWordFilter::remove(vec!["the".to_string()]))
+                    .build(),
+            );
         QueryParser::new(schema, default_fields, tokenizer_manager)
     }
-
     fn make_query_parser() -> QueryParser {
         make_query_parser_with_default_fields(&["title", "text"])
     }
-
     fn parse_query_to_logical_ast_with_default_fields(
         query: &str,
         default_conjunction: bool,
@@ -1161,7 +517,6 @@ mod test {
         }
         query_parser.parse_query_to_logical_ast(query)
     }
-
     fn parse_query_to_logical_ast(
         query: &str,
         default_conjunction: bool,
@@ -1173,7 +528,6 @@ mod test {
             true,
         )
     }
-
     #[track_caller]
     fn test_parse_query_to_logical_ast_helper_with_default_fields(
         query: &str,
@@ -1182,16 +536,15 @@ mod test {
         default_fields: &[&'static str],
     ) {
         let query = parse_query_to_logical_ast_with_default_fields(
-            query,
-            default_conjunction,
-            default_fields,
-            true,
-        )
-        .unwrap();
+                query,
+                default_conjunction,
+                default_fields,
+                true,
+            )
+            .unwrap();
         let query_str = format!("{query:?}");
         assert_eq!(query_str, expected);
     }
-
     #[track_caller]
     fn test_parse_query_to_logical_ast_helper(
         query: &str,
@@ -1205,7 +558,6 @@ mod test {
             &["title", "text"],
         )
     }
-
     #[test]
     pub fn test_parse_query_facet() {
         let query_parser = make_query_parser();
@@ -1215,7 +567,6 @@ mod test {
             r#"TermQuery(Term(field=11, type=Facet, Facet(/root/branch/leaf)))"#
         );
     }
-
     #[test]
     pub fn test_parse_query_with_boost() {
         let mut query_parser = make_query_parser();
@@ -1228,7 +579,6 @@ mod test {
             r#"Boost(query=TermQuery(Term(field=1, type=Str, "hello")), boost=2)"#
         );
     }
-
     #[test]
     pub fn test_parse_query_range_with_boost() {
         let query = make_query_parser().parse_query("title:[A TO B]").unwrap();
@@ -1238,7 +588,6 @@ mod test {
              \"a\")), upper_bound: Included(Term(field=0, type=Str, \"b\")) } }"
         );
     }
-
     #[test]
     pub fn test_parse_query_with_default_boost_and_custom_boost() {
         let mut query_parser = make_query_parser();
@@ -1251,20 +600,18 @@ mod test {
             r#"Boost(query=Boost(query=TermQuery(Term(field=1, type=Str, "hello")), boost=2), boost=2)"#
         );
     }
-
     #[test]
     pub fn test_parse_nonindexed_field_yields_error() {
         let query_parser = make_query_parser();
-
         let is_not_indexed_err = |query: &str| {
-            let result: Result<Box<dyn Query>, QueryParserError> = query_parser.parse_query(query);
+            let result: Result<Box<dyn Query>, QueryParserError> = query_parser
+                .parse_query(query);
             if let Err(QueryParserError::FieldNotIndexed(field_name)) = result {
                 Some(field_name)
             } else {
                 None
             }
         };
-
         assert_eq!(
             is_not_indexed_err("notindexed_text:titi"),
             Some(String::from("notindexed_text"))
@@ -1282,7 +629,6 @@ mod test {
             Some(String::from("notindexed_bool"))
         );
     }
-
     #[test]
     pub fn test_parse_query_untokenized() {
         test_parse_query_to_logical_ast_helper(
@@ -1291,7 +637,6 @@ mod test {
             false,
         );
     }
-
     #[test]
     pub fn test_parse_query_empty() {
         test_parse_query_to_logical_ast_helper("", "<emptyclause>", false);
@@ -1301,58 +646,40 @@ mod test {
         let query = query_result.unwrap();
         assert_eq!(format!("{query:?}"), "EmptyQuery");
     }
-
     #[test]
     pub fn test_parse_query_ints() {
         let query_parser = make_query_parser();
         assert!(query_parser.parse_query("signed:2324").is_ok());
         assert!(query_parser.parse_query("signed:\"22\"").is_ok());
         assert!(query_parser.parse_query("signed:\"-2234\"").is_ok());
-        assert!(query_parser
-            .parse_query("signed:\"-9999999999999\"")
-            .is_ok());
+        assert!(query_parser.parse_query("signed:\"-9999999999999\"").is_ok());
         assert!(query_parser.parse_query("signed:\"a\"").is_err());
         assert!(query_parser.parse_query("signed:\"2a\"").is_err());
-        assert!(query_parser
-            .parse_query("signed:\"18446744073709551615\"")
-            .is_err());
+        assert!(query_parser.parse_query("signed:\"18446744073709551615\"").is_err());
         assert!(query_parser.parse_query("unsigned:\"2\"").is_ok());
         assert!(query_parser.parse_query("unsigned:\"-2\"").is_err());
-        assert!(query_parser
-            .parse_query("unsigned:\"18446744073709551615\"")
-            .is_ok());
+        assert!(query_parser.parse_query("unsigned:\"18446744073709551615\"").is_ok());
         assert!(query_parser.parse_query("float:\"3.1\"").is_ok());
         assert!(query_parser.parse_query("float:\"-2.4\"").is_ok());
         assert!(query_parser.parse_query("float:\"2.1.2\"").is_err());
         assert!(query_parser.parse_query("float:\"2.1a\"").is_err());
-        assert!(query_parser
-            .parse_query("float:\"18446744073709551615.0\"")
-            .is_ok());
+        assert!(query_parser.parse_query("float:\"18446744073709551615.0\"").is_ok());
         test_parse_query_to_logical_ast_helper(
             "unsigned:2324",
             "Term(field=3, type=U64, 2324)",
             false,
         );
-
         test_parse_query_to_logical_ast_helper(
             "signed:-2324",
-            &format!(
-                "{:?}",
-                Term::from_field_i64(Field::from_field_id(2u32), -2324)
-            ),
+            &format!("{:?}", Term::from_field_i64(Field::from_field_id(2u32), - 2324)),
             false,
         );
-
         test_parse_query_to_logical_ast_helper(
             "float:2.5",
-            &format!(
-                "{:?}",
-                Term::from_field_f64(Field::from_field_id(10u32), 2.5)
-            ),
+            &format!("{:?}", Term::from_field_f64(Field::from_field_id(10u32), 2.5)),
             false,
         );
     }
-
     #[test]
     fn test_parse_bytes() {
         test_parse_query_to_logical_ast_helper(
@@ -1361,25 +688,20 @@ mod test {
             false,
         );
     }
-
     #[test]
     fn test_parse_bool() {
         test_parse_query_to_logical_ast_helper(
             "bool:true",
-            &format!(
-                "{:?}",
-                Term::from_field_bool(Field::from_field_id(16u32), true),
-            ),
+            &format!("{:?}", Term::from_field_bool(Field::from_field_id(16u32), true),),
             false,
         );
     }
-
     #[test]
     fn test_parse_bytes_not_indexed() {
-        let error = parse_query_to_logical_ast("bytes_not_indexed:aaa", false).unwrap_err();
+        let error = parse_query_to_logical_ast("bytes_not_indexed:aaa", false)
+            .unwrap_err();
         assert!(matches!(error, QueryParserError::FieldNotIndexed(_)));
     }
-
     #[test]
     fn test_json_field() {
         test_parse_query_to_logical_ast_helper(
@@ -1388,19 +710,16 @@ mod test {
             false,
         );
     }
-
     fn extract_query_term_json_path(query: &str) -> String {
-        let LogicalAst::Leaf(literal) = parse_query_to_logical_ast(query, false).unwrap() else {
+        let LogicalAst::Leaf(literal) = parse_query_to_logical_ast(query, false).unwrap()
+        else {
             panic!();
         };
         let LogicalLiteral::Term(term) = *literal else {
             panic!();
         };
-        std::str::from_utf8(term.serialized_value_bytes())
-            .unwrap()
-            .to_string()
+        std::str::from_utf8(term.serialized_value_bytes()).unwrap().to_string()
     }
-
     #[test]
     fn test_json_field_query_with_escaped_dot() {
         assert_eq!(
@@ -1412,7 +731,6 @@ mod test {
             "k8s.node.name\0shello"
         );
     }
-
     #[test]
     fn test_json_field_possibly_a_number() {
         test_parse_query_to_logical_ast_helper(
@@ -1422,7 +740,7 @@ mod test {
         );
         test_parse_query_to_logical_ast_helper(
             "json.titi:-5",
-            r#"(Term(field=14, type=Json, path=titi, type=I64, -5) Term(field=14, type=Json, path=titi, type=Str, "5"))"#, //< Yes this is a bit weird after going through the tokenizer we lose the "-".
+            r#"(Term(field=14, type=Json, path=titi, type=I64, -5) Term(field=14, type=Json, path=titi, type=Str, "5"))"#,
             true,
         );
         test_parse_query_to_logical_ast_helper(
@@ -1436,7 +754,6 @@ mod test {
             true,
         );
     }
-
     #[test]
     fn test_json_field_possibly_a_date() {
         test_parse_query_to_logical_ast_helper(
@@ -1445,7 +762,6 @@ mod test {
             true,
         );
     }
-
     #[test]
     fn test_json_field_possibly_a_bool() {
         test_parse_query_to_logical_ast_helper(
@@ -1454,13 +770,12 @@ mod test {
             true,
         );
     }
-
     #[test]
     fn test_json_field_not_indexed() {
-        let error = parse_query_to_logical_ast("json_not_indexed.titi:hello", false).unwrap_err();
+        let error = parse_query_to_logical_ast("json_not_indexed.titi:hello", false)
+            .unwrap_err();
         assert!(matches!(error, QueryParserError::FieldNotIndexed(_)));
     }
-
     fn test_query_to_logical_ast_with_default_json(
         query: &str,
         expected: &str,
@@ -1474,7 +789,6 @@ mod test {
         let ast_str = format!("{ast:?}");
         assert_eq!(ast_str, expected);
     }
-
     #[test]
     fn test_json_default() {
         test_query_to_logical_ast_with_default_json(
@@ -1484,7 +798,6 @@ mod test {
             false,
         );
     }
-
     #[test]
     fn test_json_default_with_different_field() {
         for conjunction in [false, true] {
@@ -1495,7 +808,6 @@ mod test {
             );
         }
     }
-
     #[test]
     fn test_json_default_with_same_field() {
         for conjunction in [false, true] {
@@ -1506,7 +818,6 @@ mod test {
             );
         }
     }
-
     #[test]
     fn test_parse_bytes_phrase() {
         test_parse_query_to_logical_ast_helper(
@@ -1515,14 +826,12 @@ mod test {
             false,
         );
     }
-
     #[test]
     fn test_parse_bytes_invalid_base64() {
-        let base64_err: QueryParserError =
-            parse_query_to_logical_ast("bytes:aa", false).unwrap_err();
+        let base64_err: QueryParserError = parse_query_to_logical_ast("bytes:aa", false)
+            .unwrap_err();
         assert!(matches!(base64_err, QueryParserError::ExpectedBase64(_)));
     }
-
     #[test]
     fn test_parse_query_to_ast_ab_c() {
         test_parse_query_to_logical_ast_helper(
@@ -1536,7 +845,6 @@ mod test {
             true,
         );
     }
-
     #[test]
     pub fn test_parse_query_to_ast_single_term() {
         test_parse_query_to_logical_ast_helper(
@@ -1555,7 +863,6 @@ mod test {
             false,
         );
     }
-
     #[test]
     fn test_single_negative_term() {
         assert_matches!(
@@ -1563,7 +870,6 @@ mod test {
             Err(QueryParserError::AllButQueryForbidden)
         );
     }
-
     #[test]
     pub fn test_parse_query_to_ast_two_terms() {
         test_parse_query_to_logical_ast_helper(
@@ -1582,16 +888,16 @@ mod test {
         let logical_ast = parse_query_to_logical_ast("*", false).unwrap();
         assert_eq!(format!("{logical_ast:?}"), "*");
     }
-
     #[test]
     pub fn test_parse_query_range_require_a_target_field() {
-        let query_parser_error = parse_query_to_logical_ast("[A TO B]", false).err().unwrap();
+        let query_parser_error = parse_query_to_logical_ast("[A TO B]", false)
+            .err()
+            .unwrap();
         assert_eq!(
             query_parser_error.to_string(),
             "Unsupported query: Range query need to target a specific field."
         );
     }
-
     #[test]
     pub fn test_parse_query_to_ast_ranges() {
         test_parse_query_to_logical_ast_helper(
@@ -1630,18 +936,14 @@ mod test {
             false,
         );
     }
-
     #[test]
     pub fn test_query_parser_field_does_not_exist() {
         let query_parser = make_query_parser();
         assert_eq!(
-            query_parser
-                .parse_query("boujou:\"18446744073709551615\"")
-                .unwrap_err(),
+            query_parser.parse_query("boujou:\"18446744073709551615\"").unwrap_err(),
             QueryParserError::FieldDoesNotExist("boujou".to_string())
         );
     }
-
     #[test]
     pub fn test_query_parser_field_not_indexed() {
         let query_parser = make_query_parser();
@@ -1650,46 +952,42 @@ mod test {
             Err(QueryParserError::FieldNotIndexed(_))
         );
     }
-
     #[test]
     pub fn test_unknown_tokenizer() {
         let mut schema_builder = Schema::builder();
         let text_field_indexing = TextFieldIndexing::default()
             .set_tokenizer("nonexistingtokenizer")
             .set_index_option(IndexRecordOption::Basic);
-        let text_options = TextOptions::default().set_indexing_options(text_field_indexing);
+        let text_options = TextOptions::default()
+            .set_indexing_options(text_field_indexing);
         let title = schema_builder.add_text_field("title", text_options);
         let schema = schema_builder.build();
         let default_fields = vec![title];
         let tokenizer_manager = TokenizerManager::default();
         let query_parser = QueryParser::new(schema, default_fields, tokenizer_manager);
-
         assert_matches!(
             query_parser.parse_query("title:\"happy tax payer\""),
             Err(QueryParserError::UnknownTokenizer { .. })
         );
     }
-
     #[test]
     pub fn test_query_parser_no_positions() {
         let mut schema_builder = Schema::builder();
         let text_field_indexing = TextFieldIndexing::default()
             .set_tokenizer("customtokenizer")
             .set_index_option(IndexRecordOption::Basic);
-        let text_options = TextOptions::default().set_indexing_options(text_field_indexing);
+        let text_options = TextOptions::default()
+            .set_indexing_options(text_field_indexing);
         let title = schema_builder.add_text_field("title", text_options);
         let schema = schema_builder.build();
         let index = Index::create_in_ram(schema);
-        index
-            .tokenizers()
-            .register("customtokenizer", SimpleTokenizer::default());
+        index.tokenizers().register("customtokenizer", SimpleTokenizer::default());
         let query_parser = QueryParser::for_index(&index, vec![title]);
         assert_eq!(
             query_parser.parse_query("title:\"happy tax\"").unwrap_err(),
             QueryParserError::FieldDoesNotHavePositionsIndexed("title".to_string())
         );
     }
-
     #[test]
     pub fn test_query_parser_expected_int() {
         let query_parser = make_query_parser();
@@ -1699,8 +997,7 @@ mod test {
         );
         assert!(query_parser.parse_query("unsigned:\"18\"").is_ok());
         assert_matches!(
-            query_parser.parse_query("signed:18b"),
-            Err(QueryParserError::ExpectedInt(_))
+            query_parser.parse_query("signed:18b"), Err(QueryParserError::ExpectedInt(_))
         );
         assert!(query_parser.parse_query("float:\"1.8\"").is_ok());
         assert_matches!(
@@ -1708,18 +1005,15 @@ mod test {
             Err(QueryParserError::ExpectedFloat(_))
         );
     }
-
     #[test]
     pub fn test_query_parser_expected_bool() {
         let query_parser = make_query_parser();
         assert_matches!(
-            query_parser.parse_query("bool:brie"),
-            Err(QueryParserError::ExpectedBool(_))
+            query_parser.parse_query("bool:brie"), Err(QueryParserError::ExpectedBool(_))
         );
         assert!(query_parser.parse_query("bool:\"true\"").is_ok());
         assert!(query_parser.parse_query("bool:\"false\"").is_ok());
     }
-
     #[test]
     pub fn test_query_parser_expected_date() {
         let query_parser = make_query_parser();
@@ -1738,27 +1032,26 @@ mod test {
             true,
         );
     }
-
     #[test]
     pub fn test_query_parser_expected_facet() {
         let query_parser = make_query_parser();
         match query_parser.parse_query("facet:INVALID") {
             Ok(_) => panic!("should never succeed"),
-            Err(e) => assert_eq!(
-                "The facet field is malformed: Failed to parse the facet string: 'INVALID'",
-                format!("{e}")
-            ),
+            Err(e) => {
+                assert_eq!(
+                    "The facet field is malformed: Failed to parse the facet string: 'INVALID'",
+                    format!("{e}")
+                )
+            }
         }
         assert!(query_parser.parse_query("facet:\"/foo/bar\"").is_ok());
     }
-
     #[test]
     pub fn test_query_parser_not_empty_but_no_tokens() {
         let query_parser = make_query_parser();
         assert!(query_parser.parse_query(" !, ").is_ok());
         assert!(query_parser.parse_query("with_stop_words:the").is_ok());
     }
-
     #[test]
     pub fn test_parse_query_single_negative_term_through_error() {
         assert_matches!(
@@ -1770,7 +1063,6 @@ mod test {
             Err(QueryParserError::AllButQueryForbidden)
         );
     }
-
     #[test]
     pub fn test_parse_query_to_ast_conjunction() {
         test_parse_query_to_logical_ast_helper(
@@ -1799,7 +1091,6 @@ mod test {
             true,
         );
     }
-
     #[test]
     pub fn test_parse_query_negative() {
         test_parse_query_to_logical_ast_helper(
@@ -1807,14 +1098,12 @@ mod test {
             r#"(+Term(field=0, type=Str, "b") -Term(field=0, type=Str, "a"))"#,
             true,
         );
-
         test_parse_query_to_logical_ast_helper(
             "title:b -(-title:a -title:c)",
             r#"(+Term(field=0, type=Str, "b") -(-Term(field=0, type=Str, "a") -Term(field=0, type=Str, "c")))"#,
             true,
         );
     }
-
     #[test]
     pub fn test_query_parser_hyphen() {
         test_parse_query_to_logical_ast_helper(
@@ -1823,7 +1112,6 @@ mod test {
             false,
         );
     }
-
     #[test]
     fn test_and_default_regardless_of_default_conjunctive() {
         for &default_conjunction in &[false, true] {
@@ -1834,7 +1122,6 @@ mod test {
             );
         }
     }
-
     #[test]
     fn test_or_default_conjunctive() {
         for &default_conjunction in &[false, true] {
@@ -1845,7 +1132,6 @@ mod test {
             );
         }
     }
-
     #[test]
     fn test_space_before_value() {
         test_parse_query_to_logical_ast_helper(
@@ -1854,20 +1140,21 @@ mod test {
             false,
         );
     }
-
     #[test]
     fn test_escaped_field() {
         let mut schema_builder = Schema::builder();
         schema_builder.add_text_field(r"a\.b", STRING);
         let schema = schema_builder.build();
-        let query_parser = QueryParser::new(schema, Vec::new(), TokenizerManager::default());
+        let query_parser = QueryParser::new(
+            schema,
+            Vec::new(),
+            TokenizerManager::default(),
+        );
         let query = query_parser.parse_query(r"a\.b:hello").unwrap();
         assert_eq!(
-            format!("{query:?}"),
-            "TermQuery(Term(field=0, type=Str, \"hello\"))"
+            format!("{query:?}"), "TermQuery(Term(field=0, type=Str, \"hello\"))"
         );
     }
-
     #[test]
     fn test_split_full_path() {
         let mut schema_builder = Schema::builder();
@@ -1877,30 +1164,32 @@ mod test {
         schema_builder.add_text_field("first.toto.titi", STRING);
         schema_builder.add_text_field("third.a.b.c", STRING);
         let schema = schema_builder.build();
-        let query_parser =
-            QueryParser::new(schema.clone(), Vec::new(), TokenizerManager::default());
-        assert_eq!(
-            query_parser.split_full_path("first.toto"),
-            Some((schema.get_field("first.toto").unwrap(), ""))
+        let query_parser = QueryParser::new(
+            schema.clone(),
+            Vec::new(),
+            TokenizerManager::default(),
         );
         assert_eq!(
-            query_parser.split_full_path("first.toto.bubu"),
-            Some((schema.get_field("first.toto").unwrap(), "bubu"))
+            query_parser.split_full_path("first.toto"), Some((schema
+            .get_field("first.toto").unwrap(), ""))
         );
         assert_eq!(
-            query_parser.split_full_path("first.toto.titi"),
-            Some((schema.get_field("first.toto.titi").unwrap(), ""))
+            query_parser.split_full_path("first.toto.bubu"), Some((schema
+            .get_field("first.toto").unwrap(), "bubu"))
         );
         assert_eq!(
-            query_parser.split_full_path("first.titi"),
-            Some((schema.get_field("first").unwrap(), "titi"))
+            query_parser.split_full_path("first.toto.titi"), Some((schema
+            .get_field("first.toto.titi").unwrap(), ""))
+        );
+        assert_eq!(
+            query_parser.split_full_path("first.titi"), Some((schema.get_field("first")
+            .unwrap(), "titi"))
         );
         assert_eq!(query_parser.split_full_path("third"), None);
         assert_eq!(query_parser.split_full_path("hello.toto"), None);
         assert_eq!(query_parser.split_full_path(""), None);
         assert_eq!(query_parser.split_full_path("firsty"), None);
     }
-
     #[test]
     pub fn test_phrase_slop() {
         test_parse_query_to_logical_ast_helper(
@@ -1919,7 +1208,6 @@ mod test {
             false,
         );
     }
-
     #[test]
     pub fn test_phrase_prefix() {
         test_parse_query_to_logical_ast_helper(
@@ -1927,7 +1215,6 @@ mod test {
             r#"("[(0, Term(field=0, type=Str, "big")), (1, Term(field=0, type=Str, "bad")), (2, Term(field=0, type=Str, "wo"))]"* "[(0, Term(field=1, type=Str, "big")), (1, Term(field=1, type=Str, "bad")), (2, Term(field=1, type=Str, "wo"))]"*)"#,
             false,
         );
-
         let query_parser = make_query_parser();
         let query = query_parser.parse_query("\"big bad wo\"*").unwrap();
         assert_eq!(
@@ -1941,28 +1228,19 @@ mod test {
              minimum_number_should_match: 1 }"
         );
     }
-
     #[test]
     pub fn test_phrase_prefix_too_short() {
         let err = parse_query_to_logical_ast("\"wo\"*", true).unwrap_err();
         assert_eq!(
-            err,
-            QueryParserError::PhrasePrefixRequiresAtLeastTwoTerms {
-                phrase: "wo".to_owned(),
-                tokenizer: "default".to_owned()
-            }
+            err, QueryParserError::PhrasePrefixRequiresAtLeastTwoTerms { phrase : "wo"
+            .to_owned(), tokenizer : "default".to_owned() }
         );
-
         let err = parse_query_to_logical_ast("\"\"*", true).unwrap_err();
         assert_eq!(
-            err,
-            QueryParserError::PhrasePrefixRequiresAtLeastTwoTerms {
-                phrase: "".to_owned(),
-                tokenizer: "default".to_owned()
-            }
+            err, QueryParserError::PhrasePrefixRequiresAtLeastTwoTerms { phrase : ""
+            .to_owned(), tokenizer : "default".to_owned() }
         );
     }
-
     #[test]
     pub fn test_term_set_query() {
         test_parse_query_to_logical_ast_helper(
@@ -1980,24 +1258,23 @@ mod test {
             r#"IN [Term(field=2, type=I64, 1), Term(field=2, type=I64, 2), Term(field=2, type=I64, -3)]"#,
             false,
         );
-
         test_parse_query_to_logical_ast_helper(
             "float: IN [1.1 2.2 -3.3]",
             r#"IN [Term(field=10, type=F64, 1.1), Term(field=10, type=F64, 2.2), Term(field=10, type=F64, -3.3)]"#,
             false,
         );
     }
-
     #[test]
     pub fn test_set_field_fuzzy() {
         {
             let mut query_parser = make_query_parser();
-            query_parser.set_field_fuzzy(
-                query_parser.schema.get_field("title").unwrap(),
-                false,
-                1,
-                true,
-            );
+            query_parser
+                .set_field_fuzzy(
+                    query_parser.schema.get_field("title").unwrap(),
+                    false,
+                    1,
+                    true,
+                );
             let query = query_parser.parse_query("abc").unwrap();
             assert_eq!(
                 format!("{query:?}"),
@@ -2007,15 +1284,15 @@ mod test {
                  minimum_number_should_match: 1 }"
             );
         }
-
         {
             let mut query_parser = make_query_parser();
-            query_parser.set_field_fuzzy(
-                query_parser.schema.get_field("text").unwrap(),
-                true,
-                2,
-                false,
-            );
+            query_parser
+                .set_field_fuzzy(
+                    query_parser.schema.get_field("text").unwrap(),
+                    true,
+                    2,
+                    false,
+                );
             let query = query_parser.parse_query("abc").unwrap();
             assert_eq!(
                 format!("{query:?}"),
@@ -2026,7 +1303,6 @@ mod test {
             );
         }
     }
-
     #[test]
     pub fn test_set_default_field_integer() {
         test_parse_query_to_logical_ast_helper_with_default_fields(
@@ -2035,21 +1311,17 @@ mod test {
             false,
             &["title", "signed"],
         );
-
         test_parse_query_to_logical_ast_helper_with_default_fields(
             "abc",
             "Term(field=0, type=Str, \"abc\")",
             false,
             &["title", "signed"],
         );
-
         let query_parser = make_query_parser_with_default_fields(&["signed"]);
         assert_matches!(
-            query_parser.parse_query("abc"),
-            Err(QueryParserError::ExpectedInt(_))
+            query_parser.parse_query("abc"), Err(QueryParserError::ExpectedInt(_))
         );
     }
-
     #[test]
     pub fn test_deduplication() {
         let query = "be be";
@@ -2059,7 +1331,6 @@ mod test {
             false,
         );
     }
-
     #[test]
     pub fn test_regex() {
         let expected_regex = tantivy_fst::Regex::new(r".*b").unwrap();
@@ -2072,53 +1343,40 @@ mod test {
         test_parse_query_to_logical_ast_helper(
             "title:(/.*b/ OR /.*a/)",
             format!(
-                "(Regex(Field(0), {:#?}) Regex(Field(0), {:#?}))",
-                expected_regex, expected_regex2
+                "(Regex(Field(0), {:#?}) Regex(Field(0), {:#?}))", expected_regex,
+                expected_regex2
             )
-            .as_str(),
+                .as_str(),
             false,
         );
-
-        // Invalid field
         let err = parse_query_to_logical_ast("float:/.*b/", false).unwrap_err();
         assert_eq!(
             err.to_string(),
             "Unsupported query: Regex query only supported on text fields"
         );
-
-        // No field specified
         let err = parse_query_to_logical_ast("/.*b/", false).unwrap_err();
         assert_eq!(
             err.to_string(),
             "Unsupported query: Regex query need to target a specific field."
         );
-
-        // Regex on a json path
         let err = parse_query_to_logical_ast("title.subpath:/.*b/", false).unwrap_err();
         assert_eq!(
             err.to_string(),
             "Unsupported query: Regex query does not support json paths."
         );
-
-        // Invalid regex
         let err = parse_query_to_logical_ast("title:/[A-Z*b/", false).unwrap_err();
         assert_eq!(
             err.to_string(),
             "Unsupported query: Invalid regex: regex parse error:\n    [A-Z*b\n    ^\nerror: \
              unclosed character class"
         );
-
-        // Regexes not allowed
         let err = parse_query_to_logical_ast_with_default_fields(
-            "title:/.*b/",
-            false,
-            &["title", "text"],
-            false,
-        )
-        .unwrap_err();
-        assert_eq!(
-            err.to_string(),
-            "Unsupported query: Regex queries are not allowed."
-        );
+                "title:/.*b/",
+                false,
+                &["title", "text"],
+                false,
+            )
+            .unwrap_err();
+        assert_eq!(err.to_string(), "Unsupported query: Regex queries are not allowed.");
     }
 }

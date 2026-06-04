@@ -1,10 +1,7 @@
 use std::fmt;
-
 use common::BitSet;
-
 use crate::index::{SegmentId, SegmentMeta};
 use crate::indexer::delete_queue::DeleteCursor;
-
 /// A segment entry describes the state of
 /// a given segment, at a given instant.
 ///
@@ -19,7 +16,6 @@ pub struct SegmentEntry {
     alive_bitset: Option<BitSet>,
     delete_cursor: DeleteCursor,
 }
-
 impl SegmentEntry {
     /// Create a new `SegmentEntry`
     pub fn new(
@@ -27,43 +23,33 @@ impl SegmentEntry {
         delete_cursor: DeleteCursor,
         alive_bitset: Option<BitSet>,
     ) -> SegmentEntry {
-        SegmentEntry {
-            meta: segment_meta,
-            alive_bitset,
-            delete_cursor,
-        }
+        panic!("STUB: not implemented");
     }
-
     /// Return a reference to the segment entry deleted bitset.
     ///
     /// `DocId` in this bitset are flagged as deleted.
     pub fn alive_bitset(&self) -> Option<&BitSet> {
-        self.alive_bitset.as_ref()
+        panic!("STUB: not implemented");
     }
-
     /// Set the `SegmentMeta` for this segment.
     pub fn set_meta(&mut self, segment_meta: SegmentMeta) {
-        self.meta = segment_meta;
+        panic!("STUB: not implemented");
     }
-
     /// Return a reference to the segment_entry's delete cursor
     pub fn delete_cursor(&mut self) -> &mut DeleteCursor {
-        &mut self.delete_cursor
+        panic!("STUB: not implemented");
     }
-
     /// Returns the segment id.
     pub fn segment_id(&self) -> SegmentId {
-        self.meta.id()
+        panic!("STUB: not implemented");
     }
-
     /// Accessor to the `SegmentMeta`
     pub fn meta(&self) -> &SegmentMeta {
-        &self.meta
+        panic!("STUB: not implemented");
     }
 }
-
 impl fmt::Debug for SegmentEntry {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(formatter, "SegmentEntry({:?})", self.meta)
+        panic!("STUB: not implemented");
     }
 }

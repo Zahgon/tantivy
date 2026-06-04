@@ -1,8 +1,6 @@
 use serde::{Deserialize, Serialize};
-
 use super::{HistogramAggregation, HistogramBounds};
 use crate::aggregation::*;
-
 /// DateHistogramAggregation is similar to `HistogramAggregation`, but it can only be used with date
 /// type.
 ///
@@ -110,63 +108,18 @@ pub struct DateHistogramAggregationReq {
     /// Cannot be set in conjunction with min_doc_count > 0, since the empty buckets from extended
     /// bounds would not be returned.
     pub extended_bounds: Option<HistogramBounds>,
-
     /// Whether to return the buckets as a hash map
     #[serde(default)]
     pub keyed: bool,
 }
-
 impl DateHistogramAggregationReq {
     pub(crate) fn to_histogram_req(&self) -> crate::Result<HistogramAggregation> {
-        self.validate()?;
-        Ok(HistogramAggregation {
-            field: self.field.to_string(),
-            interval: parse_into_milliseconds(self.fixed_interval.as_ref().unwrap())? as f64,
-            offset: self
-                .offset
-                .as_ref()
-                .map(|offset| parse_offset_into_milliseconds(offset))
-                .transpose()?
-                .map(|el| el as f64),
-            min_doc_count: self.min_doc_count,
-            hard_bounds: self.hard_bounds,
-            extended_bounds: self.extended_bounds,
-            keyed: self.keyed,
-            is_normalized_to_ns: false,
-        })
+        panic!("STUB: not implemented");
     }
-
     fn validate(&self) -> crate::Result<()> {
-        if let Some(interval) = self.interval.as_ref() {
-            return Err(crate::TantivyError::InvalidArgument(format!(
-                "`interval` parameter {interval:?} in date histogram is unsupported, only \
-                 `fixed_interval` is supported"
-            )));
-        }
-        if let Some(interval) = self.calendar_interval.as_ref() {
-            return Err(crate::TantivyError::InvalidArgument(format!(
-                "`calendar_interval` parameter {interval:?} in date histogram is unsupported, \
-                 only `fixed_interval` is supported"
-            )));
-        }
-        if self.format.is_some() {
-            return Err(crate::TantivyError::InvalidArgument(
-                "format parameter on date_histogram is unsupported".to_string(),
-            ));
-        }
-
-        if self.fixed_interval.is_none() {
-            return Err(crate::TantivyError::InvalidArgument(
-                "fixed_interval in date histogram is missing".to_string(),
-            ));
-        }
-
-        parse_into_milliseconds(self.fixed_interval.as_ref().unwrap())?;
-
-        Ok(())
+        panic!("STUB: not implemented");
     }
 }
-
 #[derive(Debug, Clone, PartialEq, Eq, Error)]
 /// Errors when parsing the fixed interval for `DateHistogramAggregationReq`.
 pub enum DateHistogramParseError {
@@ -186,74 +139,21 @@ pub enum DateHistogramParseError {
     #[error("passed value is out of bounds: {0:?}")]
     OutOfBounds(String),
 }
-
 fn parse_offset_into_milliseconds(input: &str) -> Result<i64, AggregationError> {
-    let is_sign = |byte| &[byte] == b"-" || &[byte] == b"+";
-    if input.is_empty() {
-        return Err(DateHistogramParseError::InvalidOffset(input.to_string()).into());
-    }
-
-    let has_sign = is_sign(input.as_bytes()[0]);
-    if has_sign {
-        let (sign, input) = input.split_at(1);
-        let val = parse_into_milliseconds(input)?;
-        if sign == "-" {
-            Ok(-val)
-        } else {
-            Ok(val)
-        }
-    } else {
-        parse_into_milliseconds(input)
-    }
+    panic!("STUB: not implemented");
 }
-
 pub(crate) fn parse_into_milliseconds(input: &str) -> Result<i64, AggregationError> {
-    let split_boundary = input
-        .as_bytes()
-        .iter()
-        .take_while(|byte| byte.is_ascii_digit())
-        .count();
-    let (number, unit) = input.split_at(split_boundary);
-    if number.is_empty() {
-        return Err(DateHistogramParseError::NumberMissing(input.to_string()).into());
-    }
-    if unit.is_empty() {
-        return Err(DateHistogramParseError::UnitMissing(input.to_string()).into());
-    }
-    let number: i64 = number
-        .parse()
-        // Technically this should never happen, but there was a bug
-        // here and being defensive does not hurt.
-        .map_err(|_err| DateHistogramParseError::NumberMissing(input.to_string()))?;
-
-    let unit_in_ms = match unit {
-        "ms" | "milliseconds" => 1,
-        "s" | "seconds" => 1000,
-        "m" | "minutes" => 60 * 1000,
-        "h" | "hours" => 60 * 60 * 1000,
-        "d" | "days" => 24 * 60 * 60 * 1000,
-        _ => return Err(DateHistogramParseError::UnitNotRecognized(unit.to_string()).into()),
-    };
-
-    let val = number * unit_in_ms;
-    // The field type is in nanoseconds precision, so validate the value to fit the range
-    val.checked_mul(1_000_000)
-        .ok_or_else(|| DateHistogramParseError::OutOfBounds(input.to_string()))?;
-
-    Ok(val)
+    panic!("STUB: not implemented");
 }
-
 #[cfg(test)]
 pub(crate) mod tests {
     use pretty_assertions::assert_eq;
-
     use super::*;
     use crate::aggregation::agg_req::Aggregations;
     use crate::aggregation::tests::exec_request;
     use crate::indexer::NoMergePolicy;
     use crate::schema::{Schema, FAST, STRING};
     use crate::{Index, IndexWriter, TantivyDocument};
-
     #[test]
     fn test_parse_into_millisecs() {
         assert_eq!(parse_into_milliseconds("1m").unwrap(), 60_000);
@@ -272,16 +172,15 @@ pub(crate) mod tests {
             DateHistogramParseError::NumberMissing("ms".to_string()).into()
         );
     }
-
     #[test]
     fn test_parse_offset_into_milliseconds() {
         assert_eq!(parse_offset_into_milliseconds("1m").unwrap(), 60_000);
         assert_eq!(parse_offset_into_milliseconds("+1m").unwrap(), 60_000);
-        assert_eq!(parse_offset_into_milliseconds("-1m").unwrap(), -60_000);
+        assert_eq!(parse_offset_into_milliseconds("-1m").unwrap(), - 60_000);
         assert_eq!(parse_offset_into_milliseconds("2m").unwrap(), 120_000);
         assert_eq!(parse_offset_into_milliseconds("+2m").unwrap(), 120_000);
-        assert_eq!(parse_offset_into_milliseconds("-2m").unwrap(), -120_000);
-        assert_eq!(parse_offset_into_milliseconds("-2ms").unwrap(), -2);
+        assert_eq!(parse_offset_into_milliseconds("-2m").unwrap(), - 120_000);
+        assert_eq!(parse_offset_into_milliseconds("-2ms").unwrap(), - 2);
         assert_eq!(
             parse_offset_into_milliseconds("2y").unwrap_err(),
             DateHistogramParseError::UnitNotRecognized("y".to_string()).into()
@@ -295,12 +194,10 @@ pub(crate) mod tests {
             DateHistogramParseError::NumberMissing("ms".to_string()).into()
         );
     }
-
     #[test]
     fn test_parse_into_milliseconds_do_not_accept_non_ascii() {
         assert!(parse_into_milliseconds("１m").is_err());
     }
-
     pub fn get_test_index_from_docs(
         merge_segments: bool,
         segment_and_docs: &[Vec<&str>],
@@ -320,7 +217,6 @@ pub(crate) mod tests {
                     let doc = TantivyDocument::parse_json(&schema, doc_str)?;
                     index_writer.add_document(doc)?;
                 }
-                // writing the segment
                 index_writer.commit()?;
             }
         }
@@ -334,20 +230,16 @@ pub(crate) mod tests {
                 index_writer.wait_merging_threads()?;
             }
         }
-
         Ok(index)
     }
-
     #[test]
     fn histogram_test_date_force_merge_segments() {
         histogram_test_date_merge_segments(true)
     }
-
     #[test]
     fn histogram_test_date() {
         histogram_test_date_merge_segments(false)
     }
-
     fn histogram_test_date_merge_segments(merge_segments: bool) {
         let docs = vec![
             vec![r#"{ "date": "2015-01-01T12:10:30Z", "text": "aaa" }"#],
@@ -358,314 +250,139 @@ pub(crate) mod tests {
             vec![r#"{ "date": "2015-01-06T00:00:00Z", "text": "ccc" }"#],
         ];
         let index = get_test_index_from_docs(merge_segments, &docs).unwrap();
-
         {
-            // 30day + offset
             let elasticsearch_compatible_json = json!(
-                {
-                "sales_over_time": {
-                    "date_histogram": {
-                    "field": "date",
-                    "fixed_interval": "30d",
-                    "offset": "-4d"
-                    }
-                }
-                }
+                { "sales_over_time" : { "date_histogram" : { "field" : "date",
+                "fixed_interval" : "30d", "offset" : "-4d" } } }
             );
-
             let agg_req: Aggregations = serde_json::from_str(
-                &serde_json::to_string(&elasticsearch_compatible_json).unwrap(),
-            )
-            .unwrap();
+                    &serde_json::to_string(&elasticsearch_compatible_json).unwrap(),
+                )
+                .unwrap();
             let res = exec_request(agg_req, &index).unwrap();
-            let expected_res = json!({
-                "sales_over_time" : {
-                    "buckets" : [
-                        {
-                            "key_as_string" : "2015-01-01T00:00:00Z",
-                            "key" : 1420070400000.0,
-                            "doc_count" : 6
-                        }
-                    ]
-                }
-            });
-            assert_eq!(res, expected_res);
-        }
-
-        {
-            // 30day + offset + sub_agg
-            let elasticsearch_compatible_json = json!(
-                {
-                    "sales_over_time": {
-                        "date_histogram": {
-                        "field": "date",
-                        "fixed_interval": "30d",
-                        "offset": "-4d"
-                        },
-                        "aggs": {
-                            "texts": {
-                                "terms": {"field": "text"}
-                            }
-                        }
-                    }
-                }
+            let expected_res = json!(
+                { "sales_over_time" : { "buckets" : [{ "key_as_string" :
+                "2015-01-01T00:00:00Z", "key" : 1420070400000.0, "doc_count" : 6 }] } }
             );
-
-            let agg_req: Aggregations = serde_json::from_str(
-                &serde_json::to_string(&elasticsearch_compatible_json).unwrap(),
-            )
-            .unwrap();
-            let res = exec_request(agg_req, &index).unwrap();
-            let expected_res = json!({
-                "sales_over_time" : {
-                "buckets" : [
-                    {
-                        "key_as_string" : "2015-01-01T00:00:00Z",
-                        "key" : 1420070400000.0,
-                        "doc_count" : 6,
-                        "texts": {
-                            "buckets": [
-                                {
-                                "doc_count": 3,
-                                "key": "bbb"
-                                },
-                                {
-                                "doc_count": 2,
-                                "key": "ccc"
-                                },
-                                {
-                                "doc_count": 1,
-                                "key": "aaa"
-                                }
-                            ],
-                            "doc_count_error_upper_bound": 0,
-                            "sum_other_doc_count": 0
-                            }
-                        }
-                    ]
-                }
-            });
             assert_eq!(res, expected_res);
         }
         {
-            // 1day
             let elasticsearch_compatible_json = json!(
-                {
-                    "sales_over_time": {
-                        "date_histogram": {
-                            "field": "date",
-                            "fixed_interval": "1d"
-                        }
-                    }
-                }
+                { "sales_over_time" : { "date_histogram" : { "field" : "date",
+                "fixed_interval" : "30d", "offset" : "-4d" }, "aggs" : { "texts" : {
+                "terms" : { "field" : "text" } } } } }
             );
-
             let agg_req: Aggregations = serde_json::from_str(
-                &serde_json::to_string(&elasticsearch_compatible_json).unwrap(),
-            )
-            .unwrap();
+                    &serde_json::to_string(&elasticsearch_compatible_json).unwrap(),
+                )
+                .unwrap();
             let res = exec_request(agg_req, &index).unwrap();
-            let expected_res = json!( {
-                "sales_over_time": {
-                    "buckets": [
-                        {
-                            "doc_count": 3,
-                            "key": 1420070400000.0,
-                            "key_as_string": "2015-01-01T00:00:00Z"
-                        },
-                        {
-                            "doc_count": 1,
-                            "key": 1420156800000.0,
-                            "key_as_string": "2015-01-02T00:00:00Z"
-                        },
-                        {
-                            "doc_count": 0,
-                            "key": 1420243200000.0,
-                            "key_as_string": "2015-01-03T00:00:00Z"
-                        },
-                        {
-                            "doc_count": 0,
-                            "key": 1420329600000.0,
-                            "key_as_string": "2015-01-04T00:00:00Z"
-                        },
-                        {
-                            "doc_count": 0,
-                            "key": 1420416000000.0,
-                            "key_as_string": "2015-01-05T00:00:00Z"
-                        },
-                        {
-                            "doc_count": 2,
-                            "key": 1420502400000.0,
-                            "key_as_string": "2015-01-06T00:00:00Z"
-                        }
-                    ]
-                }
-            });
-            assert_eq!(res, expected_res);
-        }
-
-        {
-            // 1day + extended_bounds
-            let elasticsearch_compatible_json = json!(
-                {
-                    "sales_over_time": {
-                        "date_histogram": {
-                            "field": "date",
-                            "fixed_interval": "1d",
-                            "extended_bounds": {
-                                "min": 1419984000000.0,
-                                "max": 1420588800000.0
-                            }
-                        }
-                    }
-                }
+            let expected_res = json!(
+                { "sales_over_time" : { "buckets" : [{ "key_as_string" :
+                "2015-01-01T00:00:00Z", "key" : 1420070400000.0, "doc_count" : 6, "texts"
+                : { "buckets" : [{ "doc_count" : 3, "key" : "bbb" }, { "doc_count" : 2,
+                "key" : "ccc" }, { "doc_count" : 1, "key" : "aaa" }],
+                "doc_count_error_upper_bound" : 0, "sum_other_doc_count" : 0 } }] } }
             );
-
-            let agg_req: Aggregations = serde_json::from_str(
-                &serde_json::to_string(&elasticsearch_compatible_json).unwrap(),
-            )
-            .unwrap();
-            let res = exec_request(agg_req, &index).unwrap();
-            let expected_res = json!({
-                "sales_over_time" : {
-                    "buckets": [
-                        {
-                            "doc_count": 0,
-                            "key": 1419984000000.0,
-                            "key_as_string": "2014-12-31T00:00:00Z"
-                        },
-                        {
-                            "doc_count": 3,
-                            "key": 1420070400000.0,
-                            "key_as_string": "2015-01-01T00:00:00Z"
-                        },
-                        {
-                            "doc_count": 1,
-                            "key": 1420156800000.0,
-                            "key_as_string": "2015-01-02T00:00:00Z"
-                        },
-                        {
-                            "doc_count": 0,
-                            "key": 1420243200000.0,
-                            "key_as_string": "2015-01-03T00:00:00Z"
-                        },
-                        {
-                            "doc_count": 0,
-                            "key": 1420329600000.0,
-                            "key_as_string": "2015-01-04T00:00:00Z"
-                        },
-                        {
-                            "doc_count": 0,
-                            "key": 1420416000000.0,
-                            "key_as_string": "2015-01-05T00:00:00Z"
-                        },
-                        {
-                            "doc_count": 2,
-                            "key": 1420502400000.0,
-                            "key_as_string": "2015-01-06T00:00:00Z"
-                        },
-                        {
-                            "doc_count": 0,
-                            "key": 1420588800000.0,
-                            "key_as_string": "2015-01-07T00:00:00Z"
-                        }
-                    ]
-                }
-            });
             assert_eq!(res, expected_res);
         }
         {
-            // 1day + hard_bounds + extended_bounds
             let elasticsearch_compatible_json = json!(
-                {
-                    "sales_over_time": {
-                        "date_histogram": {
-                            "field": "date",
-                            "fixed_interval": "1d",
-                            "hard_bounds": {
-                                "min": 1420156800000.0,
-                                "max": 1420243200000.0
-                            }
-                        }
-                    }
-                }
+                { "sales_over_time" : { "date_histogram" : { "field" : "date",
+                "fixed_interval" : "1d" } } }
             );
-
             let agg_req: Aggregations = serde_json::from_str(
-                &serde_json::to_string(&elasticsearch_compatible_json).unwrap(),
-            )
-            .unwrap();
+                    &serde_json::to_string(&elasticsearch_compatible_json).unwrap(),
+                )
+                .unwrap();
             let res = exec_request(agg_req, &index).unwrap();
-            let expected_res = json!({
-                "sales_over_time" : {
-                    "buckets": [
-                        {
-                            "doc_count": 1,
-                            "key": 1420156800000.0,
-                            "key_as_string": "2015-01-02T00:00:00Z"
-                        }
-                    ]
-                }
-            });
+            let expected_res = json!(
+                { "sales_over_time" : { "buckets" : [{ "doc_count" : 3, "key" :
+                1420070400000.0, "key_as_string" : "2015-01-01T00:00:00Z" }, {
+                "doc_count" : 1, "key" : 1420156800000.0, "key_as_string" :
+                "2015-01-02T00:00:00Z" }, { "doc_count" : 0, "key" : 1420243200000.0,
+                "key_as_string" : "2015-01-03T00:00:00Z" }, { "doc_count" : 0, "key" :
+                1420329600000.0, "key_as_string" : "2015-01-04T00:00:00Z" }, {
+                "doc_count" : 0, "key" : 1420416000000.0, "key_as_string" :
+                "2015-01-05T00:00:00Z" }, { "doc_count" : 2, "key" : 1420502400000.0,
+                "key_as_string" : "2015-01-06T00:00:00Z" }] } }
+            );
             assert_eq!(res, expected_res);
         }
-
         {
-            // 1day + hard_bounds as Rfc3339
             let elasticsearch_compatible_json = json!(
-                {
-                    "sales_over_time": {
-                        "date_histogram": {
-                            "field": "date",
-                            "fixed_interval": "1d",
-                            "hard_bounds": {
-                                "min": "2015-01-02T00:00:00Z",
-                                "max": "2015-01-02T12:00:00Z"
-                            }
-                        }
-                    }
-                }
+                { "sales_over_time" : { "date_histogram" : { "field" : "date",
+                "fixed_interval" : "1d", "extended_bounds" : { "min" : 1419984000000.0,
+                "max" : 1420588800000.0 } } } }
             );
-
             let agg_req: Aggregations = serde_json::from_str(
-                &serde_json::to_string(&elasticsearch_compatible_json).unwrap(),
-            )
-            .unwrap();
+                    &serde_json::to_string(&elasticsearch_compatible_json).unwrap(),
+                )
+                .unwrap();
             let res = exec_request(agg_req, &index).unwrap();
-            let expected_res = json!({
-                "sales_over_time" : {
-                    "buckets": [
-                        {
-                            "doc_count": 1,
-                            "key": 1420156800000.0,
-                            "key_as_string": "2015-01-02T00:00:00Z"
-                        }
-                    ]
-                }
-            });
+            let expected_res = json!(
+                { "sales_over_time" : { "buckets" : [{ "doc_count" : 0, "key" :
+                1419984000000.0, "key_as_string" : "2014-12-31T00:00:00Z" }, {
+                "doc_count" : 3, "key" : 1420070400000.0, "key_as_string" :
+                "2015-01-01T00:00:00Z" }, { "doc_count" : 1, "key" : 1420156800000.0,
+                "key_as_string" : "2015-01-02T00:00:00Z" }, { "doc_count" : 0, "key" :
+                1420243200000.0, "key_as_string" : "2015-01-03T00:00:00Z" }, {
+                "doc_count" : 0, "key" : 1420329600000.0, "key_as_string" :
+                "2015-01-04T00:00:00Z" }, { "doc_count" : 0, "key" : 1420416000000.0,
+                "key_as_string" : "2015-01-05T00:00:00Z" }, { "doc_count" : 2, "key" :
+                1420502400000.0, "key_as_string" : "2015-01-06T00:00:00Z" }, {
+                "doc_count" : 0, "key" : 1420588800000.0, "key_as_string" :
+                "2015-01-07T00:00:00Z" }] } }
+            );
+            assert_eq!(res, expected_res);
+        }
+        {
+            let elasticsearch_compatible_json = json!(
+                { "sales_over_time" : { "date_histogram" : { "field" : "date",
+                "fixed_interval" : "1d", "hard_bounds" : { "min" : 1420156800000.0, "max"
+                : 1420243200000.0 } } } }
+            );
+            let agg_req: Aggregations = serde_json::from_str(
+                    &serde_json::to_string(&elasticsearch_compatible_json).unwrap(),
+                )
+                .unwrap();
+            let res = exec_request(agg_req, &index).unwrap();
+            let expected_res = json!(
+                { "sales_over_time" : { "buckets" : [{ "doc_count" : 1, "key" :
+                1420156800000.0, "key_as_string" : "2015-01-02T00:00:00Z" }] } }
+            );
+            assert_eq!(res, expected_res);
+        }
+        {
+            let elasticsearch_compatible_json = json!(
+                { "sales_over_time" : { "date_histogram" : { "field" : "date",
+                "fixed_interval" : "1d", "hard_bounds" : { "min" :
+                "2015-01-02T00:00:00Z", "max" : "2015-01-02T12:00:00Z" } } } }
+            );
+            let agg_req: Aggregations = serde_json::from_str(
+                    &serde_json::to_string(&elasticsearch_compatible_json).unwrap(),
+                )
+                .unwrap();
+            let res = exec_request(agg_req, &index).unwrap();
+            let expected_res = json!(
+                { "sales_over_time" : { "buckets" : [{ "doc_count" : 1, "key" :
+                1420156800000.0, "key_as_string" : "2015-01-02T00:00:00Z" }] } }
+            );
             assert_eq!(res, expected_res);
         }
     }
     #[test]
     fn histogram_test_invalid_req() {
         let docs = vec![];
-
         let index = get_test_index_from_docs(false, &docs).unwrap();
         let elasticsearch_compatible_json = json!(
-            {
-              "sales_over_time": {
-                "date_histogram": {
-                  "field": "date",
-                  "interval": "30d",
-                  "offset": "-4d"
-                }
-              }
-            }
+            { "sales_over_time" : { "date_histogram" : { "field" : "date", "interval" :
+            "30d", "offset" : "-4d" } } }
         );
-
-        let agg_req: Aggregations =
-            serde_json::from_str(&serde_json::to_string(&elasticsearch_compatible_json).unwrap())
-                .unwrap();
+        let agg_req: Aggregations = serde_json::from_str(
+                &serde_json::to_string(&elasticsearch_compatible_json).unwrap(),
+            )
+            .unwrap();
         let err = exec_request(agg_req, &index).unwrap_err();
         assert_eq!(
             err.to_string(),

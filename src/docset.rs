@@ -1,27 +1,20 @@
 use std::borrow::{Borrow, BorrowMut};
-
 use common::TinySet;
-
 use crate::fastfield::AliveBitSet;
 use crate::DocId;
-
 /// Sentinel value returned when a [`DocSet`] has been entirely consumed.
 ///
 /// This is not `u32::MAX` as one would have expected, due to the lack of SSE2 instructions
 /// to compare `[u32; 4]`.
 pub const TERMINATED: DocId = i32::MAX as u32;
-
 /// The collect_block method on `SegmentCollector` uses a buffer of this size.
 /// Passed results to `collect_block` will not exceed this size and will be
 /// exactly this size as long as we can fill the buffer.
 pub const COLLECT_BLOCK_BUFFER_LEN: usize = 64;
-
 /// Number of `TinySet` (64-bit) buckets in a block used by [`DocSet::fill_bitset_block`].
 pub const BLOCK_NUM_TINYBITSETS: usize = 16;
-
 /// Number of doc IDs covered by one block: `BLOCK_NUM_TINYBITSETS * 64 = 1024`.
 pub const BLOCK_WINDOW: u32 = BLOCK_NUM_TINYBITSETS as u32 * 64;
-
 /// Represents an iterable set of sorted doc ids.
 pub trait DocSet: Send {
     /// Goes to the next element.
@@ -38,7 +31,6 @@ pub trait DocSet: Send {
     /// Calling `.advance()` on a terminated `DocSet` should be supported, and [`TERMINATED`] should
     /// be returned.
     fn advance(&mut self) -> DocId;
-
     /// Advances the `DocSet` forward until reaching the target, or going to the
     /// lowest [`DocId`] greater than the target.
     ///
@@ -58,7 +50,6 @@ pub trait DocSet: Send {
         }
         doc
     }
-
     /// !!!Dragons ahead!!!
     /// In spirit, this is an approximate and dangerous version of `seek`.
     ///
@@ -90,15 +81,8 @@ pub trait DocSet: Send {
     fn seek_danger(&mut self, target: DocId) -> SeekDangerResult {
         if target >= TERMINATED {
             debug_assert!(target == TERMINATED);
-            // No need to advance.
             return SeekDangerResult::SeekLowerBound(target);
         }
-
-        // The default implementation does not include any
-        // `danger zone` behavior.
-        //
-        // It does not leave the scorer in an invalid state.
-        // For this reason, we can safely call `self.doc()`.
         let mut doc = self.doc();
         if doc < target {
             doc = self.seek(target);
@@ -109,7 +93,6 @@ pub trait DocSet: Send {
             SeekDangerResult::SeekLowerBound(doc)
         }
     }
-
     /// Fills a given mutable buffer with the next doc ids from the
     /// `DocSet`
     ///
@@ -137,17 +120,14 @@ pub trait DocSet: Send {
         }
         buffer.len()
     }
-
     /// Returns the current document
     /// Right after creating a new `DocSet`, the docset points to the first document.
     ///
     /// If the `DocSet` is empty, `.doc()` should return [`TERMINATED`].
     fn doc(&self) -> DocId;
-
     /// Returns a best-effort hint of the
     /// length of the docset.
     fn size_hint(&self) -> u32;
-
     /// Returns a best-effort hint of the cost to consume the entire docset.
     ///
     /// Consuming means calling advance until [`TERMINATED`] is returned.
@@ -167,7 +147,6 @@ pub trait DocSet: Send {
     fn cost(&self) -> u64 {
         self.size_hint() as u64
     }
-
     /// Fills a bitmask representing which documents in `[min_doc, min_doc + BLOCK_WINDOW)` are
     /// present in this docset.
     ///
@@ -192,7 +171,6 @@ pub trait DocSet: Send {
             }
         }
     }
-
     /// Returns the number documents matching.
     /// Calling this method consumes the `DocSet`.
     fn count(&mut self, alive_bitset: &AliveBitSet) -> u32 {
@@ -206,7 +184,6 @@ pub trait DocSet: Send {
         }
         count
     }
-
     /// Returns the count of documents, deleted or not.
     /// Calling this method consumes the `DocSet`.
     ///
@@ -222,7 +199,6 @@ pub trait DocSet: Send {
         count
     }
 }
-
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SeekDangerResult {
     /// The target was found in the DocSet.
@@ -233,105 +209,75 @@ pub enum SeekDangerResult {
     /// in the docset after the target.
     SeekLowerBound(DocId),
 }
-
 impl DocSet for &mut dyn DocSet {
     fn advance(&mut self) -> u32 {
-        (**self).advance()
+        panic!("STUB: not implemented");
     }
-
     fn seek(&mut self, target: DocId) -> DocId {
-        (**self).seek(target)
+        panic!("STUB: not implemented");
     }
-
     fn seek_danger(&mut self, target: DocId) -> SeekDangerResult {
-        (**self).seek_danger(target)
+        panic!("STUB: not implemented");
     }
-
     fn fill_buffer(&mut self, buffer: &mut [DocId; COLLECT_BLOCK_BUFFER_LEN]) -> usize {
-        (**self).fill_buffer(buffer)
+        panic!("STUB: not implemented");
     }
-
     fn fill_bitset_block(
         &mut self,
         min_doc: DocId,
         mask: &mut [TinySet; BLOCK_NUM_TINYBITSETS],
     ) -> DocId {
-        (**self).fill_bitset_block(min_doc, mask)
+        panic!("STUB: not implemented");
     }
-
     fn doc(&self) -> u32 {
-        (**self).doc()
+        panic!("STUB: not implemented");
     }
-
     fn size_hint(&self) -> u32 {
-        (**self).size_hint()
+        panic!("STUB: not implemented");
     }
-
     fn cost(&self) -> u64 {
-        (**self).cost()
+        panic!("STUB: not implemented");
     }
-
     fn count(&mut self, alive_bitset: &AliveBitSet) -> u32 {
-        (**self).count(alive_bitset)
+        panic!("STUB: not implemented");
     }
-
     fn count_including_deleted(&mut self) -> u32 {
-        (**self).count_including_deleted()
+        panic!("STUB: not implemented");
     }
 }
-
 impl<TDocSet: DocSet + ?Sized> DocSet for Box<TDocSet> {
     fn advance(&mut self) -> DocId {
-        let unboxed: &mut TDocSet = self.borrow_mut();
-        unboxed.advance()
+        panic!("STUB: not implemented");
     }
-
     fn seek(&mut self, target: DocId) -> DocId {
-        let unboxed: &mut TDocSet = self.borrow_mut();
-        unboxed.seek(target)
+        panic!("STUB: not implemented");
     }
-
     fn seek_danger(&mut self, target: DocId) -> SeekDangerResult {
-        let unboxed: &mut TDocSet = self.borrow_mut();
-        unboxed.seek_danger(target)
+        panic!("STUB: not implemented");
     }
-
     fn fill_buffer(&mut self, buffer: &mut [DocId; COLLECT_BLOCK_BUFFER_LEN]) -> usize {
-        let unboxed: &mut TDocSet = self.borrow_mut();
-        unboxed.fill_buffer(buffer)
+        panic!("STUB: not implemented");
     }
-
     fn fill_bitset_block(
         &mut self,
         min_doc: DocId,
         mask: &mut [TinySet; BLOCK_NUM_TINYBITSETS],
     ) -> DocId {
-        let unboxed: &mut TDocSet = self.borrow_mut();
-        unboxed.fill_bitset_block(min_doc, mask)
+        panic!("STUB: not implemented");
     }
-
     fn doc(&self) -> DocId {
-        let unboxed: &TDocSet = self.borrow();
-        unboxed.doc()
+        panic!("STUB: not implemented");
     }
-
     fn size_hint(&self) -> u32 {
-        let unboxed: &TDocSet = self.borrow();
-        unboxed.size_hint()
+        panic!("STUB: not implemented");
     }
-
     fn cost(&self) -> u64 {
-        let unboxed: &TDocSet = self.borrow();
-        unboxed.cost()
+        panic!("STUB: not implemented");
     }
-
     fn count(&mut self, alive_bitset: &AliveBitSet) -> u32 {
-        let unboxed: &mut TDocSet = self.borrow_mut();
-        unboxed.count(alive_bitset)
+        panic!("STUB: not implemented");
     }
-
     fn count_including_deleted(&mut self) -> u32 {
-        let unboxed: &mut TDocSet = self.borrow_mut();
-        unboxed.count_including_deleted()
+        panic!("STUB: not implemented");
     }
 }

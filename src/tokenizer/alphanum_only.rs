@@ -22,68 +22,47 @@
 //! assert!(stream.next().is_none());
 //! ```
 use super::{Token, TokenFilter, TokenStream, Tokenizer};
-
 /// `TokenFilter` that removes all tokens that contain non
 /// ascii alphanumeric characters.
 #[derive(Clone)]
 pub struct AlphaNumOnlyFilter;
-
 pub struct AlphaNumOnlyFilterStream<T> {
     tail: T,
 }
-
 impl<T> AlphaNumOnlyFilterStream<T> {
     fn predicate(&self, token: &Token) -> bool {
-        token.text.chars().all(|c| c.is_ascii_alphanumeric())
+        panic!("STUB: not implemented");
     }
 }
-
 impl TokenFilter for AlphaNumOnlyFilter {
     type Tokenizer<T: Tokenizer> = AlphaNumOnlyFilterWrapper<T>;
-
     fn transform<T: Tokenizer>(self, tokenizer: T) -> AlphaNumOnlyFilterWrapper<T> {
-        AlphaNumOnlyFilterWrapper(tokenizer)
+        panic!("STUB: not implemented");
     }
 }
-
 #[derive(Clone)]
 pub struct AlphaNumOnlyFilterWrapper<T>(T);
-
 impl<T: Tokenizer> Tokenizer for AlphaNumOnlyFilterWrapper<T> {
     type TokenStream<'a> = AlphaNumOnlyFilterStream<T::TokenStream<'a>>;
-
     fn token_stream<'a>(&'a mut self, text: &'a str) -> Self::TokenStream<'a> {
-        AlphaNumOnlyFilterStream {
-            tail: self.0.token_stream(text),
-        }
+        panic!("STUB: not implemented");
     }
 }
-
 impl<T: TokenStream> TokenStream for AlphaNumOnlyFilterStream<T> {
     fn advance(&mut self) -> bool {
-        while self.tail.advance() {
-            if self.predicate(self.tail.token()) {
-                return true;
-            }
-        }
-
-        false
+        panic!("STUB: not implemented");
     }
-
     fn token(&self) -> &Token {
-        self.tail.token()
+        panic!("STUB: not implemented");
     }
-
     fn token_mut(&mut self) -> &mut Token {
-        self.tail.token_mut()
+        panic!("STUB: not implemented");
     }
 }
-
 #[cfg(test)]
 mod tests {
     use crate::tokenizer::tests::assert_token;
     use crate::tokenizer::{AlphaNumOnlyFilter, SimpleTokenizer, TextAnalyzer, Token};
-
     #[test]
     fn test_alphanum_only() {
         let tokens = token_stream_helper("I am a cat. 我輩は猫である。(1906)");
@@ -94,7 +73,6 @@ mod tests {
         assert_token(&tokens[3], 3, "cat", 7, 10);
         assert_token(&tokens[4], 5, "1906", 37, 41);
     }
-
     fn token_stream_helper(text: &str) -> Vec<Token> {
         let mut a = TextAnalyzer::builder(SimpleTokenizer::default())
             .filter(AlphaNumOnlyFilter)

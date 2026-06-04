@@ -1,11 +1,8 @@
 //! Definition of Tantivy's errors and results.
-
 use std::path::PathBuf;
 use std::sync::{Arc, PoisonError};
 use std::{fmt, io};
-
 use thiserror::Error;
-
 use crate::aggregation::AggregationError;
 use crate::directory::error::{
     Incompatibility, LockError, OpenDirectoryError, OpenReadError, OpenWriteError,
@@ -13,7 +10,6 @@ use crate::directory::error::{
 use crate::fastfield::FastFieldNotAvailableError;
 use crate::schema::document::DeserializeError;
 use crate::{query, schema};
-
 /// Represents a `DataCorruption` error.
 ///
 /// When facing data corruption, tantivy actually panics or returns this error.
@@ -22,36 +18,21 @@ pub struct DataCorruption {
     filepath: Option<PathBuf>,
     comment: String,
 }
-
 impl DataCorruption {
     /// Creates a `DataCorruption` Error.
     pub fn new(filepath: PathBuf, comment: String) -> DataCorruption {
-        DataCorruption {
-            filepath: Some(filepath),
-            comment,
-        }
+        panic!("STUB: not implemented");
     }
-
     /// Creates a `DataCorruption` Error, when the filepath is irrelevant.
     pub fn comment_only<TStr: ToString>(comment: TStr) -> DataCorruption {
-        DataCorruption {
-            filepath: None,
-            comment: comment.to_string(),
-        }
+        panic!("STUB: not implemented");
     }
 }
-
 impl fmt::Debug for DataCorruption {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> Result<(), fmt::Error> {
-        write!(f, "Data corruption")?;
-        if let Some(ref filepath) = &self.filepath {
-            write!(f, " (in file `{filepath:?}`)")?;
-        }
-        write!(f, ": {}.", self.comment)?;
-        Ok(())
+        panic!("STUB: not implemented");
     }
 }
-
 /// The library's error enum
 #[derive(Debug, Clone, Error)]
 pub enum TantivyError {
@@ -111,78 +92,68 @@ pub enum TantivyError {
     /// An error occurred while attempting to deserialize a document.
     DeserializeError(DeserializeError),
 }
-
 impl From<io::Error> for TantivyError {
     fn from(io_err: io::Error) -> TantivyError {
-        TantivyError::IoError(Arc::new(io_err))
+        panic!("STUB: not implemented");
     }
 }
 impl From<DataCorruption> for TantivyError {
     fn from(data_corruption: DataCorruption) -> TantivyError {
-        TantivyError::DataCorruption(data_corruption)
+        panic!("STUB: not implemented");
     }
 }
 impl From<FastFieldNotAvailableError> for TantivyError {
     fn from(fastfield_error: FastFieldNotAvailableError) -> TantivyError {
-        TantivyError::SchemaError(format!("{fastfield_error}"))
+        panic!("STUB: not implemented");
     }
 }
 impl From<LockError> for TantivyError {
     fn from(lock_error: LockError) -> TantivyError {
-        TantivyError::LockFailure(lock_error, None)
+        panic!("STUB: not implemented");
     }
 }
-
 impl From<query::QueryParserError> for TantivyError {
     fn from(parsing_error: query::QueryParserError) -> TantivyError {
-        TantivyError::InvalidArgument(format!("Query is invalid. {parsing_error:?}"))
+        panic!("STUB: not implemented");
     }
 }
-
 impl<Guard> From<PoisonError<Guard>> for TantivyError {
     fn from(_: PoisonError<Guard>) -> TantivyError {
-        TantivyError::Poisoned
+        panic!("STUB: not implemented");
     }
 }
-
 impl From<time::error::Format> for TantivyError {
     fn from(err: time::error::Format) -> TantivyError {
-        TantivyError::InvalidArgument(format!("Date formatting error: {err}"))
+        panic!("STUB: not implemented");
     }
 }
-
 impl From<time::error::Parse> for TantivyError {
     fn from(err: time::error::Parse) -> TantivyError {
-        TantivyError::InvalidArgument(format!("Date parsing error: {err}"))
+        panic!("STUB: not implemented");
     }
 }
-
 impl From<time::error::ComponentRange> for TantivyError {
     fn from(err: time::error::ComponentRange) -> TantivyError {
-        TantivyError::InvalidArgument(format!("Date range error: {err}"))
+        panic!("STUB: not implemented");
     }
 }
-
 impl From<schema::DocParsingError> for TantivyError {
     fn from(error: schema::DocParsingError) -> TantivyError {
-        TantivyError::InvalidArgument(format!("Failed to parse document {error:?}"))
+        panic!("STUB: not implemented");
     }
 }
-
 impl From<serde_json::Error> for TantivyError {
     fn from(error: serde_json::Error) -> TantivyError {
-        TantivyError::IoError(Arc::new(error.into()))
+        panic!("STUB: not implemented");
     }
 }
-
 impl From<rayon::ThreadPoolBuildError> for TantivyError {
     fn from(error: rayon::ThreadPoolBuildError) -> TantivyError {
-        TantivyError::SystemError(error.to_string())
+        panic!("STUB: not implemented");
     }
 }
-
 impl From<DeserializeError> for TantivyError {
     fn from(error: DeserializeError) -> TantivyError {
-        TantivyError::DeserializeError(error)
+        panic!("STUB: not implemented");
     }
 }

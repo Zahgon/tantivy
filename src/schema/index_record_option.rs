@@ -1,5 +1,4 @@
 use serde::{Deserialize, Serialize};
-
 /// `IndexRecordOption` describes an amount information associated
 /// with a given indexed field.
 ///
@@ -10,7 +9,17 @@ use serde::{Deserialize, Serialize};
 ///  * request that a given amount of information to be decoded as one goes through a posting list.
 ///    (See [`InvertedIndexReader::read_postings()`](crate::InvertedIndexReader::read_postings))
 #[derive(
-    Clone, Copy, Debug, PartialEq, PartialOrd, Ord, Eq, Hash, Serialize, Deserialize, Default,
+    Clone,
+    Copy,
+    Debug,
+    PartialEq,
+    PartialOrd,
+    Ord,
+    Eq,
+    Hash,
+    Serialize,
+    Deserialize,
+    Default,
 )]
 pub enum IndexRecordOption {
     /// records only the `DocId`s
@@ -27,36 +36,19 @@ pub enum IndexRecordOption {
     #[serde(rename = "position")]
     WithFreqsAndPositions,
 }
-
 impl IndexRecordOption {
     /// Returns true if this option includes encoding
     /// term frequencies.
     pub fn has_freq(self) -> bool {
-        match self {
-            IndexRecordOption::Basic => false,
-            IndexRecordOption::WithFreqs | IndexRecordOption::WithFreqsAndPositions => true,
-        }
+        panic!("STUB: not implemented");
     }
-
     /// Returns true if this option include encoding
     ///  term positions.
     pub fn has_positions(self) -> bool {
-        match self {
-            IndexRecordOption::Basic | IndexRecordOption::WithFreqs => false,
-            IndexRecordOption::WithFreqsAndPositions => true,
-        }
+        panic!("STUB: not implemented");
     }
-
     /// Downgrades to the next level if provided `IndexRecordOption` is unavailable.
     pub fn downgrade(&self, other: IndexRecordOption) -> IndexRecordOption {
-        use IndexRecordOption::*;
-
-        match (other, self) {
-            (WithFreqsAndPositions, WithFreqsAndPositions) => WithFreqsAndPositions,
-            (WithFreqs, WithFreqs) => WithFreqs,
-            (WithFreqsAndPositions, WithFreqs) => WithFreqs,
-            (WithFreqs, WithFreqsAndPositions) => WithFreqs,
-            _ => Basic,
-        }
+        panic!("STUB: not implemented");
     }
 }

@@ -158,78 +158,68 @@
 //! ```
 //!
 //! TODO: Complete this section...
-
 mod de;
 mod default_document;
 mod existing_type_impls;
 mod owned_value;
 mod se;
 mod value;
-
 use std::collections::BTreeMap;
 use std::mem;
-
 pub(crate) use self::de::BinaryDocumentDeserializer;
 pub use self::de::{
-    ArrayAccess, DeserializeError, DocumentDeserialize, DocumentDeserializer, ObjectAccess,
-    ValueDeserialize, ValueDeserializer, ValueType, ValueVisitor,
+    ArrayAccess, DeserializeError, DocumentDeserialize, DocumentDeserializer,
+    ObjectAccess, ValueDeserialize, ValueDeserializer, ValueType, ValueVisitor,
 };
 pub use self::default_document::{
-    CompactDocArrayIter, CompactDocObjectIter, CompactDocValue, DocParsingError, TantivyDocument,
+    CompactDocArrayIter, CompactDocObjectIter, CompactDocValue, DocParsingError,
+    TantivyDocument,
 };
 pub use self::owned_value::OwnedValue;
 pub(crate) use self::se::BinaryDocumentSerializer;
 pub use self::value::{ReferenceValue, ReferenceValueLeaf, Value};
 use super::*;
-
 /// The core trait representing a document within the index.
 pub trait Document: Send + Sync + 'static {
     /// The value of the field.
-    type Value<'a>: Value<'a> + Clone
-    where Self: 'a;
-
+    type Value<'a>: Value<'a> + Clone where Self: 'a;
     /// The iterator over all of the fields and values within the doc.
-    type FieldsValuesIter<'a>: Iterator<Item = (Field, Self::Value<'a>)>
-    where Self: 'a;
-
+    type FieldsValuesIter<'a>: Iterator<Item = (Field, Self::Value<'a>)> where Self: 'a;
     /// Get an iterator iterating over all fields and values in a document.
     fn iter_fields_and_values(&self) -> Self::FieldsValuesIter<'_>;
-
     /// Sort and groups the field_values by field.
     ///
     /// The result of this method is not cached and is
     /// computed on the fly when this method is called.
     fn get_sorted_field_values(&self) -> Vec<(Field, Vec<Self::Value<'_>>)> {
-        let mut field_values: Vec<(Field, Self::Value<'_>)> =
-            self.iter_fields_and_values().collect();
+        let mut field_values: Vec<(Field, Self::Value<'_>)> = self
+            .iter_fields_and_values()
+            .collect();
         field_values.sort_by_key(|(field, _)| *field);
-
         let mut field_values_it = field_values.into_iter();
-
         let first_field_value = if let Some(first_field_value) = field_values_it.next() {
             first_field_value
         } else {
             return Vec::new();
         };
-
         let mut grouped_field_values = vec![];
         let mut current_field = first_field_value.0;
         let mut current_group = vec![first_field_value.1];
-
         for (field, value) in field_values_it {
             if field == current_field {
                 current_group.push(value);
             } else {
                 grouped_field_values
-                    .push((current_field, mem::replace(&mut current_group, vec![value])));
+                    .push((
+                        current_field,
+                        mem::replace(&mut current_group, vec![value]),
+                    ));
                 current_field = field;
             }
         }
-
         grouped_field_values.push((current_field, current_group));
         grouped_field_values
     }
-
     /// Create a named document from the doc.
     fn to_named_doc(&self, schema: &Schema) -> NamedFieldDocument {
         let mut field_map = BTreeMap::new();
@@ -243,7 +233,6 @@ pub trait Document: Send + Sync + 'static {
         }
         NamedFieldDocument(field_map)
     }
-
     /// Encode the doc in JSON.
     ///
     /// Encoding a document cannot fail.
@@ -252,7 +241,6 @@ pub trait Document: Send + Sync + 'static {
             .expect("doc encoding failed. This is a bug")
     }
 }
-
 pub(crate) mod type_codes {
     pub const TEXT_CODE: u8 = 0;
     pub const U64_CODE: u8 = 1;
@@ -262,15 +250,12 @@ pub(crate) mod type_codes {
     pub const DATE_CODE: u8 = 5;
     pub const F64_CODE: u8 = 6;
     pub const EXT_CODE: u8 = 7;
-
     #[deprecated]
-    pub const JSON_OBJ_CODE: u8 = 8; // Replaced by the `OBJECT_CODE`.
+    pub const JSON_OBJ_CODE: u8 = 8;
     pub const BOOL_CODE: u8 = 9;
     pub const IP_CODE: u8 = 10;
     pub const NULL_CODE: u8 = 11;
     pub const ARRAY_CODE: u8 = 12;
     pub const OBJECT_CODE: u8 = 13;
-
-    // Extended type codes
     pub const TOK_STR_EXT_CODE: u8 = 0;
 }

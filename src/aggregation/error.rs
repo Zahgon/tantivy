@@ -1,7 +1,5 @@
 use common::ByteCount;
-
 use super::bucket::DateHistogramParseError;
-
 /// Error that may occur when opening a directory
 #[derive(Debug, Clone, PartialEq, Eq, Error)]
 pub enum AggregationError {

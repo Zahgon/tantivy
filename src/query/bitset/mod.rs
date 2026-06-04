@@ -1,8 +1,6 @@
 use common::{BitSet, TinySet};
-
 use crate::docset::{DocSet, TERMINATED};
 use crate::DocId;
-
 /// A `BitSetDocSet` makes it possible to iterate through a bitset as if it was a `DocSet`.
 ///
 /// # Implementation detail
@@ -14,96 +12,45 @@ use crate::DocId;
 /// when the bitset is sparse
 pub struct BitSetDocSet {
     docs: BitSet,
-    cursor_bucket: u32, //< index associated with the current tiny bitset
+    cursor_bucket: u32,
     cursor_tinybitset: TinySet,
     doc: u32,
 }
-
 impl BitSetDocSet {
     fn go_to_bucket(&mut self, bucket_addr: u32) {
-        self.cursor_bucket = bucket_addr;
-        self.cursor_tinybitset = self.docs.tinyset(bucket_addr);
+        panic!("STUB: not implemented");
     }
 }
-
 impl From<BitSet> for BitSetDocSet {
     fn from(docs: BitSet) -> BitSetDocSet {
-        let first_tiny_bitset = if docs.max_value() == 0 {
-            TinySet::empty()
-        } else {
-            docs.tinyset(0)
-        };
-        let mut docset = BitSetDocSet {
-            docs,
-            cursor_bucket: 0,
-            cursor_tinybitset: first_tiny_bitset,
-            doc: 0u32,
-        };
-        docset.advance();
-        docset
+        panic!("STUB: not implemented");
     }
 }
-
 impl DocSet for BitSetDocSet {
     #[inline]
     fn advance(&mut self) -> DocId {
-        if let Some(lower) = self.cursor_tinybitset.pop_lowest() {
-            self.doc = (self.cursor_bucket * 64u32) | lower;
-            return self.doc;
-        }
-        if let Some(cursor_bucket) = self.docs.first_non_empty_bucket(self.cursor_bucket + 1) {
-            self.go_to_bucket(cursor_bucket);
-            let lower = self.cursor_tinybitset.pop_lowest().unwrap();
-            self.doc = (cursor_bucket * 64u32) | lower;
-            self.doc
-        } else {
-            self.doc = TERMINATED;
-            TERMINATED
-        }
+        panic!("STUB: not implemented");
     }
-
     fn seek(&mut self, target: DocId) -> DocId {
-        if target >= self.docs.max_value() {
-            self.doc = TERMINATED;
-            return TERMINATED;
-        }
-        let target_bucket = target / 64u32;
-        if target_bucket > self.cursor_bucket {
-            self.go_to_bucket(target_bucket);
-            let greater_filter: TinySet = TinySet::range_greater_or_equal(target);
-            self.cursor_tinybitset = self.cursor_tinybitset.intersect(greater_filter);
-            self.advance()
-        } else {
-            let mut doc = self.doc();
-            while doc < target {
-                doc = self.advance();
-            }
-            doc
-        }
+        panic!("STUB: not implemented");
     }
-
     /// Returns the current document
     fn doc(&self) -> DocId {
-        self.doc
+        panic!("STUB: not implemented");
     }
-
     /// Returns the number of values set in the underlying bitset.
     fn size_hint(&self) -> u32 {
-        self.docs.len() as u32
+        panic!("STUB: not implemented");
     }
 }
-
 #[cfg(test)]
 mod tests {
     use std::collections::BTreeSet;
-
     use common::BitSet;
-
     use super::BitSetDocSet;
     use crate::docset::{DocSet, TERMINATED};
     use crate::tests::generate_nonunique_unsorted;
     use crate::DocId;
-
     fn create_docbitset(docs: &[DocId], max_doc: DocId) -> BitSetDocSet {
         let mut docset = BitSet::with_max_value(max_doc);
         for &doc in docs {
@@ -111,7 +58,6 @@ mod tests {
         }
         BitSetDocSet::from(docset)
     }
-
     #[test]
     fn test_bitset_large() {
         let arr = generate_nonunique_unsorted(100_000, 5_000);
@@ -122,7 +68,7 @@ mod tests {
             bitset.insert(el);
         }
         for i in 0..100_000 {
-            assert_eq!(btreeset.contains(&i), bitset.contains(i));
+            assert_eq!(btreeset.contains(& i), bitset.contains(i));
         }
         assert_eq!(btreeset.len(), bitset.len());
         let mut bitset_docset = BitSetDocSet::from(bitset);
@@ -132,23 +78,20 @@ mod tests {
             assert_eq!(bitset_docset.doc(), el);
             remaining = bitset_docset.advance() != TERMINATED;
         }
-        assert!(!remaining);
+        assert!(! remaining);
     }
-
     #[test]
     fn test_empty() {
         let bitset = BitSet::with_max_value(1000);
         let mut empty = BitSetDocSet::from(bitset);
         assert_eq!(empty.advance(), TERMINATED)
     }
-
     #[test]
     fn test_seek_terminated() {
         let bitset = BitSet::with_max_value(1000);
         let mut empty = BitSetDocSet::from(bitset);
         assert_eq!(empty.seek(TERMINATED), TERMINATED)
     }
-
     fn test_go_through_sequential(docs: &[DocId]) {
         let mut docset = create_docbitset(docs, 1_000u32);
         for &doc in docs {
@@ -157,7 +100,6 @@ mod tests {
         }
         assert_eq!(docset.advance(), TERMINATED);
     }
-
     #[test]
     fn test_docbitset_sequential() {
         test_go_through_sequential(&[1, 2, 3]);
@@ -165,7 +107,6 @@ mod tests {
         test_go_through_sequential(&[63, 64, 65]);
         test_go_through_sequential(&[1, 2, 3, 4, 95, 96, 97, 98, 99]);
     }
-
     #[test]
     fn test_docbitset_skip() {
         {
@@ -231,14 +172,11 @@ mod tests {
         }
     }
 }
-
 #[cfg(all(test, feature = "unstable"))]
 mod bench {
-
     use super::{BitSet, BitSetDocSet};
     use crate::docset::TERMINATED;
     use crate::{test, tests, DocSet};
-
     #[bench]
     fn bench_bitset_1pct_insert(b: &mut test::Bencher) {
         let els = tests::generate_nonunique_unsorted(1_000_000u32, 10_000);
@@ -249,7 +187,6 @@ mod bench {
             }
         });
     }
-
     #[bench]
     fn bench_bitset_1pct_clone(b: &mut test::Bencher) {
         let els = tests::generate_nonunique_unsorted(1_000_000u32, 10_000);
@@ -259,7 +196,6 @@ mod bench {
         }
         b.iter(|| bitset.clone());
     }
-
     #[bench]
     fn bench_bitset_1pct_clone_iterate(b: &mut test::Bencher) {
         let els = tests::sample(1_000_000u32, 0.01);

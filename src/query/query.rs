@@ -1,14 +1,11 @@
 use std::fmt;
-
 use downcast_rs::impl_downcast;
-
 use super::bm25::Bm25StatisticsProvider;
 use super::Weight;
 use crate::core::searcher::Searcher;
 use crate::query::Explanation;
 use crate::schema::Schema;
 use crate::{DocAddress, Term};
-
 /// Argument used in `Query::weight(..)`
 #[derive(Copy, Clone)]
 pub enum EnableScoring<'a> {
@@ -16,7 +13,6 @@ pub enum EnableScoring<'a> {
     Enabled {
         /// The searcher to use during scoring.
         searcher: &'a Searcher,
-
         /// A [Bm25StatisticsProvider] used to compute BM25 scores.
         ///
         /// Normally this should be the [Searcher], but you can specify a custom
@@ -32,65 +28,39 @@ pub enum EnableScoring<'a> {
         searcher_opt: Option<&'a Searcher>,
     },
 }
-
 impl<'a> EnableScoring<'a> {
     /// Create using [Searcher] with scoring enabled.
     pub fn enabled_from_searcher(searcher: &'a Searcher) -> EnableScoring<'a> {
-        EnableScoring::Enabled {
-            searcher,
-            statistics_provider: searcher,
-        }
+        panic!("STUB: not implemented");
     }
-
     /// Create using a custom [Bm25StatisticsProvider] with scoring enabled.
     pub fn enabled_from_statistics_provider(
         statistics_provider: &'a dyn Bm25StatisticsProvider,
         searcher: &'a Searcher,
     ) -> EnableScoring<'a> {
-        EnableScoring::Enabled {
-            statistics_provider,
-            searcher,
-        }
+        panic!("STUB: not implemented");
     }
-
     /// Create using [Searcher] with scoring disabled.
     pub fn disabled_from_searcher(searcher: &'a Searcher) -> EnableScoring<'a> {
-        EnableScoring::Disabled {
-            schema: searcher.schema(),
-            searcher_opt: Some(searcher),
-        }
+        panic!("STUB: not implemented");
     }
-
     /// Create using [Schema] with scoring disabled.
     pub fn disabled_from_schema(schema: &'a Schema) -> EnableScoring<'a> {
-        Self::Disabled {
-            schema,
-            searcher_opt: None,
-        }
+        panic!("STUB: not implemented");
     }
-
     /// Returns the searcher if available.
     pub fn searcher(&self) -> Option<&Searcher> {
-        match self {
-            EnableScoring::Enabled { searcher, .. } => Some(*searcher),
-            EnableScoring::Disabled { searcher_opt, .. } => searcher_opt.to_owned(),
-        }
+        panic!("STUB: not implemented");
     }
-
     /// Returns the schema.
     pub fn schema(&self) -> &Schema {
-        match self {
-            EnableScoring::Enabled { searcher, .. } => searcher.schema(),
-            EnableScoring::Disabled { schema, .. } => schema,
-        }
+        panic!("STUB: not implemented");
     }
-
     /// Returns true if the scoring is enabled.
     pub fn is_scoring_enabled(&self) -> bool {
-        matches!(self, EnableScoring::Enabled { .. })
+        panic!("STUB: not implemented");
     }
 }
-
 /// The `Query` trait defines a set of documents and a scoring method
 /// for those documents.
 ///
@@ -132,15 +102,20 @@ pub trait Query: QueryClone + Send + Sync + downcast_rs::Downcast + fmt::Debug {
     /// can increase performances.
     ///
     /// See [`Weight`].
-    fn weight(&self, enable_scoring: EnableScoring<'_>) -> crate::Result<Box<dyn Weight>>;
-
+    fn weight(
+        &self,
+        enable_scoring: EnableScoring<'_>,
+    ) -> crate::Result<Box<dyn Weight>>;
     /// Returns an `Explanation` for the score of the document.
-    fn explain(&self, searcher: &Searcher, doc_address: DocAddress) -> crate::Result<Explanation> {
+    fn explain(
+        &self,
+        searcher: &Searcher,
+        doc_address: DocAddress,
+    ) -> crate::Result<Explanation> {
         let weight = self.weight(EnableScoring::enabled_from_searcher(searcher))?;
         let reader = searcher.segment_reader(doc_address.segment_ord);
         weight.explain(reader, doc_address.doc_id)
     }
-
     /// Returns the number of documents matching the query.
     fn count(&self, searcher: &Searcher) -> crate::Result<usize> {
         let weight = self.weight(EnableScoring::disabled_from_searcher(searcher))?;
@@ -150,7 +125,6 @@ pub trait Query: QueryClone + Send + Sync + downcast_rs::Downcast + fmt::Debug {
         }
         Ok(result)
     }
-
     /// Extract all of the terms associated with the query and pass them to the
     /// given closure.
     ///
@@ -161,39 +135,33 @@ pub trait Query: QueryClone + Send + Sync + downcast_rs::Downcast + fmt::Debug {
     /// in a query and deduplication must be handled by the visitor.
     fn query_terms<'a>(&'a self, _visitor: &mut dyn FnMut(&'a Term, bool)) {}
 }
-
 /// Implements `box_clone`.
 pub trait QueryClone {
     /// Returns a boxed clone of `self`.
     fn box_clone(&self) -> Box<dyn Query>;
 }
-
 impl<T> QueryClone for T
-where T: 'static + Query + Clone
+where
+    T: 'static + Query + Clone,
 {
     fn box_clone(&self) -> Box<dyn Query> {
-        Box::new(self.clone())
+        panic!("STUB: not implemented");
     }
 }
-
 impl Query for Box<dyn Query> {
     fn weight(&self, enabled_scoring: EnableScoring) -> crate::Result<Box<dyn Weight>> {
-        self.as_ref().weight(enabled_scoring)
+        panic!("STUB: not implemented");
     }
-
     fn count(&self, searcher: &Searcher) -> crate::Result<usize> {
-        self.as_ref().count(searcher)
+        panic!("STUB: not implemented");
     }
-
     fn query_terms<'a>(&'a self, visitor: &mut dyn FnMut(&'a Term, bool)) {
-        self.as_ref().query_terms(visitor);
+        panic!("STUB: not implemented");
     }
 }
-
 impl QueryClone for Box<dyn Query> {
     fn box_clone(&self) -> Box<dyn Query> {
-        self.as_ref().box_clone()
+        panic!("STUB: not implemented");
     }
 }
-
 impl_downcast!(Query);

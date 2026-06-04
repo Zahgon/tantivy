@@ -1,170 +1,110 @@
 use std::ops::Range;
-
 use crate::collector::sort_key::{Comparator, SegmentSortKeyComputer, SortKeyComputer};
 use crate::collector::{Collector, SegmentCollector, TopNComputer};
 use crate::query::Weight;
 use crate::schema::Schema;
 use crate::{DocAddress, DocId, Result, Score, SegmentReader};
-
 pub(crate) struct TopBySortKeyCollector<TSortKeyComputer> {
     sort_key_computer: TSortKeyComputer,
     doc_range: Range<usize>,
 }
-
 impl<TSortKeyComputer> TopBySortKeyCollector<TSortKeyComputer> {
     pub fn new(sort_key_computer: TSortKeyComputer, doc_range: Range<usize>) -> Self {
-        TopBySortKeyCollector {
-            sort_key_computer,
-            doc_range,
-        }
+        panic!("STUB: not implemented");
     }
 }
-
 impl<TSortKeyComputer> Collector for TopBySortKeyCollector<TSortKeyComputer>
-where TSortKeyComputer: SortKeyComputer + Send + Sync + 'static
+where
+    TSortKeyComputer: SortKeyComputer + Send + Sync + 'static,
 {
     type Fruit = Vec<(TSortKeyComputer::SortKey, DocAddress)>;
-
-    type Child =
-        TopBySortKeySegmentCollector<TSortKeyComputer::Child, TSortKeyComputer::Comparator>;
-
+    type Child = TopBySortKeySegmentCollector<
+        TSortKeyComputer::Child,
+        TSortKeyComputer::Comparator,
+    >;
     fn check_schema(&self, schema: &Schema) -> crate::Result<()> {
-        self.sort_key_computer.check_schema(schema)
+        panic!("STUB: not implemented");
     }
-
-    fn for_segment(&self, segment_ord: u32, segment_reader: &SegmentReader) -> Result<Self::Child> {
-        let segment_sort_key_computer = self
-            .sort_key_computer
-            .segment_sort_key_computer(segment_reader)?;
-        let topn_computer = TopNComputer::new_with_comparator(
-            self.doc_range.end,
-            self.sort_key_computer.comparator(),
-        );
-        Ok(TopBySortKeySegmentCollector {
-            topn_computer,
-            segment_ord,
-            segment_sort_key_computer,
-        })
+    fn for_segment(
+        &self,
+        segment_ord: u32,
+        segment_reader: &SegmentReader,
+    ) -> Result<Self::Child> {
+        panic!("STUB: not implemented");
     }
-
     fn requires_scoring(&self) -> bool {
-        self.sort_key_computer.requires_scoring()
+        panic!("STUB: not implemented");
     }
-
     fn merge_fruits(&self, segment_fruits: Vec<Self::Fruit>) -> Result<Self::Fruit> {
-        Ok(merge_top_k(
-            segment_fruits.into_iter().flatten(),
-            self.doc_range.clone(),
-            self.sort_key_computer.comparator(),
-        ))
+        panic!("STUB: not implemented");
     }
-
     fn collect_segment(
         &self,
         weight: &dyn Weight,
         segment_ord: u32,
         reader: &SegmentReader,
     ) -> crate::Result<Vec<(TSortKeyComputer::SortKey, DocAddress)>> {
-        let k = self.doc_range.end;
-        let docs = self
-            .sort_key_computer
-            .collect_segment_top_k(k, weight, reader, segment_ord)?;
-        Ok(docs)
+        panic!("STUB: not implemented");
     }
 }
-
 fn merge_top_k<D: Ord, TSortKey: Clone + std::fmt::Debug, C: Comparator<TSortKey>>(
     sort_key_docs: impl Iterator<Item = (TSortKey, D)>,
     doc_range: Range<usize>,
     comparator: C,
 ) -> Vec<(TSortKey, D)> {
-    if doc_range.is_empty() {
-        return Vec::new();
-    }
-    let mut top_collector: TopNComputer<TSortKey, D, C> =
-        TopNComputer::new_with_comparator(doc_range.end, comparator);
-    for (sort_key, doc) in sort_key_docs {
-        top_collector.push(sort_key, doc);
-    }
-    top_collector
-        .into_sorted_vec()
-        .into_iter()
-        .skip(doc_range.start)
-        .map(|cdoc| (cdoc.sort_key, cdoc.doc))
-        .collect()
+    panic!("STUB: not implemented");
 }
-
 pub struct TopBySortKeySegmentCollector<TSegmentSortKeyComputer, C>
 where
     TSegmentSortKeyComputer: SegmentSortKeyComputer,
     C: Comparator<TSegmentSortKeyComputer::SegmentSortKey>,
 {
-    pub(crate) topn_computer: TopNComputer<TSegmentSortKeyComputer::SegmentSortKey, DocId, C>,
+    pub(crate) topn_computer: TopNComputer<
+        TSegmentSortKeyComputer::SegmentSortKey,
+        DocId,
+        C,
+    >,
     pub(crate) segment_ord: u32,
     pub(crate) segment_sort_key_computer: TSegmentSortKeyComputer,
 }
-
 impl<TSegmentSortKeyComputer, C> SegmentCollector
-    for TopBySortKeySegmentCollector<TSegmentSortKeyComputer, C>
+for TopBySortKeySegmentCollector<TSegmentSortKeyComputer, C>
 where
     TSegmentSortKeyComputer: 'static + SegmentSortKeyComputer,
     C: Comparator<TSegmentSortKeyComputer::SegmentSortKey> + 'static,
 {
     type Fruit = Vec<(TSegmentSortKeyComputer::SortKey, DocAddress)>;
-
     fn collect(&mut self, doc: DocId, score: Score) {
-        self.segment_sort_key_computer.compute_sort_key_and_collect(
-            doc,
-            score,
-            &mut self.topn_computer,
-        );
+        panic!("STUB: not implemented");
     }
-
     fn harvest(self) -> Self::Fruit {
-        let segment_ord = self.segment_ord;
-        let segment_hits: Vec<(TSegmentSortKeyComputer::SortKey, DocAddress)> = self
-            .topn_computer
-            .into_vec()
-            .into_iter()
-            .map(|comparable_doc| {
-                let sort_key = self
-                    .segment_sort_key_computer
-                    .convert_segment_sort_key(comparable_doc.sort_key);
-                (
-                    sort_key,
-                    DocAddress {
-                        segment_ord,
-                        doc_id: comparable_doc.doc,
-                    },
-                )
-            })
-            .collect();
-        segment_hits
+        panic!("STUB: not implemented");
     }
 }
-
 #[cfg(test)]
 mod tests {
     use std::ops::Range;
-
     use rand;
     use rand::seq::SliceRandom as _;
-
     use super::merge_top_k;
     use crate::collector::sort_key::ComparatorEnum;
     use crate::Order;
-
     fn test_merge_top_k_aux(
         order: Order,
         doc_range: Range<usize>,
         expected: &[(crate::Score, usize)],
     ) {
-        let mut vals: Vec<(crate::Score, usize)> = (0..10).map(|val| (val as f32, val)).collect();
+        let mut vals: Vec<(crate::Score, usize)> = (0..10)
+            .map(|val| (val as f32, val))
+            .collect();
         vals.shuffle(&mut rand::rng());
-        let vals_merged = merge_top_k(vals.into_iter(), doc_range, ComparatorEnum::from(order));
-        assert_eq!(&vals_merged, expected);
+        let vals_merged = merge_top_k(
+            vals.into_iter(),
+            doc_range,
+            ComparatorEnum::from(order),
+        );
+        assert_eq!(& vals_merged, expected);
     }
-
     #[test]
     fn test_merge_top_k() {
         test_merge_top_k_aux(Order::Asc, 0..0, &[]);

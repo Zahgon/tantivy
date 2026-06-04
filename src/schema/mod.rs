@@ -109,16 +109,13 @@
 //! schema_builder.add_text_field("zip_code", STRING | FAST);
 //! let schema = schema_builder.build();
 //! ```
-
 pub mod document;
 mod facet;
 mod facet_options;
 mod schema;
 pub(crate) mod term;
-
 mod field_entry;
 mod field_type;
-
 mod bytes_options;
 mod date_time_options;
 mod field;
@@ -129,11 +126,11 @@ mod json_object_options;
 mod named_field_document;
 mod numeric_options;
 mod text_options;
-
 use columnar::ColumnType;
-
 pub use self::bytes_options::BytesOptions;
-pub use self::date_time_options::{DateOptions, DateTimePrecision, DATE_TIME_PRECISION_INDEXED};
+pub use self::date_time_options::{
+    DateOptions, DateTimePrecision, DATE_TIME_PRECISION_INDEXED,
+};
 pub use self::document::{DocParsingError, Document, OwnedValue, TantivyDocument, Value};
 pub(crate) use self::facet::FACET_SEP_BYTE;
 pub use self::facet::{Facet, FacetParseError};
@@ -150,40 +147,24 @@ pub use self::numeric_options::NumericOptions;
 pub use self::schema::{Schema, SchemaBuilder};
 pub use self::term::{Term, ValueBytes};
 pub use self::text_options::{TextFieldIndexing, TextOptions, STRING, TEXT};
-
 /// Validator for a potential `field_name`.
 /// Returns true if the name can be use for a field name.
 ///
 /// A field name can be any character, must have at least one character
 /// and must not start with a `-`.
 pub fn is_valid_field_name(field_name: &str) -> bool {
-    !field_name.is_empty() && !field_name.starts_with('-')
+    panic!("STUB: not implemented");
 }
-
 pub(crate) fn value_type_to_column_type(typ: Type) -> Option<ColumnType> {
-    match typ {
-        Type::Str => Some(ColumnType::Str),
-        Type::U64 => Some(ColumnType::U64),
-        Type::I64 => Some(ColumnType::I64),
-        Type::F64 => Some(ColumnType::F64),
-        Type::Bool => Some(ColumnType::Bool),
-        Type::Date => Some(ColumnType::DateTime),
-        Type::Facet => Some(ColumnType::Str),
-        Type::Bytes => Some(ColumnType::Bytes),
-        Type::IpAddr => Some(ColumnType::IpAddr),
-        Type::Json => None,
-    }
+    panic!("STUB: not implemented");
 }
-
 #[cfg(test)]
 mod tests {
-
     use super::is_valid_field_name;
-
     #[test]
     fn test_is_valid_name() {
         assert!(is_valid_field_name("シャボン玉"));
-        assert!(!is_valid_field_name("-fieldname"));
-        assert!(!is_valid_field_name(""));
+        assert!(! is_valid_field_name("-fieldname"));
+        assert!(! is_valid_field_name(""));
     }
 }

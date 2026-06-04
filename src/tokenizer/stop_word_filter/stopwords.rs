@@ -1,38 +1,3 @@
-/*
-These stop word lists are from the Snowball project (https://snowballstem.org/)
-which carries the following copyright and license:
-
-Copyright (c) 2001, Dr Martin Porter
-Copyright (c) 2004,2005, Richard Boulton
-Copyright (c) 2013, Yoshiki Shibukawa
-Copyright (c) 2006,2007,2009,2010,2011,2014-2019, Olly Betts
-All rights reserved.
-
-Redistribution and use in source and binary forms, with or without
-modification, are permitted provided that the following conditions
-are met:
-
-  1. Redistributions of source code must retain the above copyright notice,
-     this list of conditions and the following disclaimer.
-  2. Redistributions in binary form must reproduce the above copyright notice,
-     this list of conditions and the following disclaimer in the documentation
-     and/or other materials provided with the distribution.
-  3. Neither the name of the Snowball project nor the names of its contributors
-     may be used to endorse or promote products derived from this software
-     without specific prior written permission.
-
-THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
-ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
-WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
-DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
-ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
-(INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
-LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
-ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
-(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
-SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
-*/
-
 pub const DANISH: &[&str] = &[
     "og",
     "i",
@@ -129,7 +94,6 @@ pub const DANISH: &[&str] = &[
     "jer",
     "sådan",
 ];
-
 pub const DUTCH: &[&str] = &[
     "de",
     "en",
@@ -233,7 +197,6 @@ pub const DUTCH: &[&str] = &[
     "geweest",
     "andere",
 ];
-
 pub const FINNISH: &[&str] = &[
     "olla",
     "olen",
@@ -470,7 +433,6 @@ pub const FINNISH: &[&str] = &[
     "nyt",
     "itse",
 ];
-
 pub const FRENCH: &[&str] = &[
     "au",
     "aux",
@@ -627,7 +589,6 @@ pub const FRENCH: &[&str] = &[
     "sans",
     "soi",
 ];
-
 pub const GERMAN: &[&str] = &[
     "aber",
     "alle",
@@ -861,7 +822,6 @@ pub const GERMAN: &[&str] = &[
     "zwar",
     "zwischen",
 ];
-
 pub const HUNGARIAN: &[&str] = &[
     "a",
     "ahogy",
@@ -1063,7 +1023,6 @@ pub const HUNGARIAN: &[&str] = &[
     "viszont",
     "volna",
 ];
-
 pub const ITALIAN: &[&str] = &[
     "ad",
     "al",
@@ -1345,7 +1304,6 @@ pub const ITALIAN: &[&str] = &[
     "stessero",
     "stando",
 ];
-
 pub const NORWEGIAN: &[&str] = &[
     "og",
     "i",
@@ -1520,7 +1478,6 @@ pub const NORWEGIAN: &[&str] = &[
     "varte",
     "vart",
 ];
-
 pub const PORTUGUESE: &[&str] = &[
     "de",
     "a",
@@ -1726,7 +1683,6 @@ pub const PORTUGUESE: &[&str] = &[
     "teríamos",
     "teriam",
 ];
-
 pub const RUSSIAN: &[&str] = &[
     "и",
     "в",
@@ -1888,7 +1844,6 @@ pub const RUSSIAN: &[&str] = &[
     "всю",
     "между",
 ];
-
 pub const SPANISH: &[&str] = &[
     "de",
     "la",
@@ -2199,7 +2154,6 @@ pub const SPANISH: &[&str] = &[
     "tenidas",
     "tened",
 ];
-
 pub const SWEDISH: &[&str] = &[
     "och",
     "det",
@@ -2316,4 +2270,3 @@ pub const SWEDISH: &[&str] = &[
     "era",
     "vilkas",
 ];
-

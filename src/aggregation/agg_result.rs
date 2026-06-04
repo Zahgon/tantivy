@@ -4,47 +4,32 @@
 //! This conversion computes the final result. For example: The intermediate result contains
 //! intermediate average results, which is the sum and the number of values. The actual average is
 //! calculated on the step from intermediate to final aggregation result tree.
-
 use rustc_hash::FxHashMap;
 use serde::{Deserialize, Serialize};
-
 use super::bucket::GetDocCount;
 use super::intermediate_agg_result::CompositeIntermediateKey;
 use super::metric::{
-    ExtendedStats, PercentilesMetricResult, SingleMetricResult, Stats, TopHitsMetricResult,
+    ExtendedStats, PercentilesMetricResult, SingleMetricResult, Stats,
+    TopHitsMetricResult,
 };
 use super::{AggregationError, Key};
 use crate::aggregation::bucket::AfterKey;
 use crate::TantivyError;
-
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 /// The final aggregation result.
 pub struct AggregationResults(pub FxHashMap<String, AggregationResult>);
-
 impl AggregationResults {
     pub(crate) fn get_bucket_count(&self) -> u64 {
-        self.0
-            .values()
-            .map(|agg| agg.get_bucket_count())
-            .sum::<u64>()
+        panic!("STUB: not implemented");
     }
-
     pub(crate) fn get_value_from_aggregation(
         &self,
         name: &str,
         agg_property: &str,
     ) -> crate::Result<Option<f64>> {
-        if let Some(agg) = self.0.get(name) {
-            agg.get_value_from_aggregation(name, agg_property)
-        } else {
-            // Validation is be done during request parsing, so we can't reach this state.
-            Err(TantivyError::InternalError(format!(
-                "Can't find aggregation {name:?} in sub-aggregations"
-            )))
-        }
+        panic!("STUB: not implemented");
     }
 }
-
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(untagged)]
 /// An aggregation is either a bucket or a metric.
@@ -54,31 +39,18 @@ pub enum AggregationResult {
     /// Metric result variant.
     MetricResult(MetricResult),
 }
-
 impl AggregationResult {
     pub(crate) fn get_bucket_count(&self) -> u64 {
-        match self {
-            AggregationResult::BucketResult(bucket) => bucket.get_bucket_count(),
-            AggregationResult::MetricResult(_) => 0,
-        }
+        panic!("STUB: not implemented");
     }
-
     pub(crate) fn get_value_from_aggregation(
         &self,
         _name: &str,
         agg_property: &str,
     ) -> crate::Result<Option<f64>> {
-        match self {
-            AggregationResult::BucketResult(_bucket) => Err(TantivyError::InternalError(
-                "Tried to retrieve value from bucket aggregation. This is not supported and \
-                 should not happen during collection phase, but should be caught during validation"
-                    .to_string(),
-            )),
-            AggregationResult::MetricResult(metric) => metric.get_value(agg_property),
-        }
+        panic!("STUB: not implemented");
     }
 }
-
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(untagged)]
 /// MetricResult
@@ -104,28 +76,11 @@ pub enum MetricResult {
     /// Cardinality metric result
     Cardinality(SingleMetricResult),
 }
-
 impl MetricResult {
     fn get_value(&self, agg_property: &str) -> crate::Result<Option<f64>> {
-        match self {
-            MetricResult::Average(avg) => Ok(avg.value),
-            MetricResult::Count(count) => Ok(count.value),
-            MetricResult::Max(max) => Ok(max.value),
-            MetricResult::Min(min) => Ok(min.value),
-            MetricResult::Stats(stats) => stats.get_value(agg_property),
-            MetricResult::ExtendedStats(extended_stats) => extended_stats.get_value(agg_property),
-            MetricResult::Sum(sum) => Ok(sum.value),
-            MetricResult::Percentiles(_) => Err(TantivyError::AggregationError(
-                AggregationError::InvalidRequest("percentiles can't be used to order".to_string()),
-            )),
-            MetricResult::TopHits(_) => Err(TantivyError::AggregationError(
-                AggregationError::InvalidRequest("top_hits can't be used to order".to_string()),
-            )),
-            MetricResult::Cardinality(card) => Ok(card.value),
-        }
+        panic!("STUB: not implemented");
     }
 }
-
 /// BucketEntry holds bucket aggregation result types.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(untagged)]
@@ -169,33 +124,11 @@ pub enum BucketResult {
         after_key: FxHashMap<String, AfterKey>,
     },
 }
-
 impl BucketResult {
     pub(crate) fn get_bucket_count(&self) -> u64 {
-        match self {
-            BucketResult::Range { buckets } => {
-                buckets.iter().map(|bucket| bucket.get_bucket_count()).sum()
-            }
-            BucketResult::Histogram { buckets } => {
-                buckets.iter().map(|bucket| bucket.get_bucket_count()).sum()
-            }
-            BucketResult::Terms {
-                buckets,
-                sum_other_doc_count: _,
-                doc_count_error_upper_bound: _,
-            } => buckets.iter().map(|bucket| bucket.get_bucket_count()).sum(),
-            BucketResult::Filter(filter_result) => {
-                // Filter doesn't add to bucket count - it's not a user-facing bucket
-                // Only count sub-aggregation buckets
-                filter_result.sub_aggregations.get_bucket_count()
-            }
-            BucketResult::Composite { buckets, .. } => {
-                buckets.iter().map(|bucket| bucket.get_bucket_count()).sum()
-            }
-        }
+        panic!("STUB: not implemented");
     }
 }
-
 /// This is the wrapper of buckets entries, which can be vector or hashmap
 /// depending on if it's keyed or not.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -206,17 +139,12 @@ pub enum BucketEntries<T> {
     /// HashMap format bucket entries
     HashMap(FxHashMap<String, T>),
 }
-
 impl<T> BucketEntries<T> {
     /// Iterate over all bucket entries.
     pub fn iter<'a>(&'a self) -> Box<dyn Iterator<Item = &'a T> + 'a> {
-        match self {
-            BucketEntries::Vec(vec) => Box::new(vec.iter()),
-            BucketEntries::HashMap(map) => Box::new(map.values()),
-        }
+        panic!("STUB: not implemented");
     }
 }
-
 /// This is the default entry for a bucket, which contains a key, count, and optionally
 /// sub-aggregations.
 ///
@@ -258,20 +186,19 @@ pub struct BucketEntry {
 }
 impl BucketEntry {
     pub(crate) fn get_bucket_count(&self) -> u64 {
-        1 + self.sub_aggregation.get_bucket_count()
+        panic!("STUB: not implemented");
     }
 }
 impl GetDocCount for &BucketEntry {
     fn doc_count(&self) -> u64 {
-        self.doc_count
+        panic!("STUB: not implemented");
     }
 }
 impl GetDocCount for BucketEntry {
     fn doc_count(&self) -> u64 {
-        self.doc_count
+        panic!("STUB: not implemented");
     }
 }
-
 /// This is the range entry for a bucket, which contains a key, count, and optionally
 /// sub-aggregations.
 ///
@@ -326,10 +253,9 @@ pub struct RangeBucketEntry {
 }
 impl RangeBucketEntry {
     pub(crate) fn get_bucket_count(&self) -> u64 {
-        1 + self.sub_aggregation.get_bucket_count()
+        panic!("STUB: not implemented");
     }
 }
-
 /// This is the filter bucket result, which contains the document count and sub-aggregations.
 ///
 /// # JSON Format
@@ -351,7 +277,6 @@ pub struct FilterBucketResult {
     #[serde(flatten)]
     pub sub_aggregations: AggregationResults,
 }
-
 /// Note the type information loss compared to `CompositeIntermediateKey`.
 /// Pagination is performed using `AfterKey`, which encodes type information.
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -373,51 +298,19 @@ pub enum CompositeKey {
 impl Eq for CompositeKey {}
 impl std::hash::Hash for CompositeKey {
     fn hash<H: std::hash::Hasher>(&self, state: &mut H) {
-        core::mem::discriminant(self).hash(state);
-        match self {
-            Self::Bool(val) => val.hash(state),
-            Self::Str(text) => text.hash(state),
-            Self::F64(val) => val.to_bits().hash(state),
-            Self::U64(val) => val.hash(state),
-            Self::I64(val) => val.hash(state),
-            Self::Null => {}
-        }
+        panic!("STUB: not implemented");
     }
 }
 impl PartialEq for CompositeKey {
     fn eq(&self, other: &Self) -> bool {
-        match (self, other) {
-            (Self::Bool(l), Self::Bool(r)) => l == r,
-            (Self::Str(l), Self::Str(r)) => l == r,
-            (Self::F64(l), Self::F64(r)) => l.to_bits() == r.to_bits(),
-            (Self::I64(l), Self::I64(r)) => l == r,
-            (Self::U64(l), Self::U64(r)) => l == r,
-            (Self::Null, Self::Null) => true,
-            _ => false,
-        }
+        panic!("STUB: not implemented");
     }
 }
 impl From<CompositeIntermediateKey> for CompositeKey {
     fn from(value: CompositeIntermediateKey) -> Self {
-        match value {
-            CompositeIntermediateKey::Str(s) => Self::Str(s),
-            CompositeIntermediateKey::IpAddr(s) => {
-                if let Some(ip) = s.to_ipv4_mapped() {
-                    Self::Str(ip.to_string())
-                } else {
-                    Self::Str(s.to_string())
-                }
-            }
-            CompositeIntermediateKey::F64(f) => Self::F64(f),
-            CompositeIntermediateKey::Bool(f) => Self::Bool(f),
-            CompositeIntermediateKey::U64(f) => Self::U64(f),
-            CompositeIntermediateKey::I64(f) => Self::I64(f),
-            CompositeIntermediateKey::DateTime(f) => Self::I64(f / 1_000_000), // ns to ms
-            CompositeIntermediateKey::Null => Self::Null,
-        }
+        panic!("STUB: not implemented");
     }
 }
-
 /// Composite bucket entry with a multi-dimensional key.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct CompositeBucketEntry {
@@ -429,9 +322,8 @@ pub struct CompositeBucketEntry {
     /// Sub-aggregations in this bucket.
     pub sub_aggregation: AggregationResults,
 }
-
 impl CompositeBucketEntry {
     pub(crate) fn get_bucket_count(&self) -> u64 {
-        1 + self.sub_aggregation.get_bucket_count()
+        panic!("STUB: not implemented");
     }
 }

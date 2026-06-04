@@ -1,6 +1,7 @@
-use crate::query::{BooleanWeight, DisjunctionMaxCombiner, EnableScoring, Occur, Query, Weight};
+use crate::query::{
+    BooleanWeight, DisjunctionMaxCombiner, EnableScoring, Occur, Query, Weight,
+};
 use crate::{Score, Term};
-
 /// The disjunction max query returns documents matching one or more wrapped queries,
 /// called query clauses or clauses.
 ///
@@ -76,55 +77,32 @@ pub struct DisjunctionMaxQuery {
     disjuncts: Vec<Box<dyn Query>>,
     tie_breaker: Score,
 }
-
 impl Clone for DisjunctionMaxQuery {
     fn clone(&self) -> Self {
-        DisjunctionMaxQuery::with_tie_breaker(
-            self.disjuncts
-                .iter()
-                .map(|disjunct| disjunct.box_clone())
-                .collect::<Vec<_>>(),
-            self.tie_breaker,
-        )
+        panic!("STUB: not implemented");
     }
 }
-
 impl Query for DisjunctionMaxQuery {
-    fn weight(&self, enable_scoring: EnableScoring<'_>) -> crate::Result<Box<dyn Weight>> {
-        let disjuncts = self
-            .disjuncts
-            .iter()
-            .map(|disjunct| Ok((Occur::Should, disjunct.weight(enable_scoring)?)))
-            .collect::<crate::Result<_>>()?;
-        let tie_breaker = self.tie_breaker;
-        Ok(Box::new(BooleanWeight::new(
-            disjuncts,
-            enable_scoring.is_scoring_enabled(),
-            Box::new(move || DisjunctionMaxCombiner::with_tie_breaker(tie_breaker)),
-        )))
+    fn weight(
+        &self,
+        enable_scoring: EnableScoring<'_>,
+    ) -> crate::Result<Box<dyn Weight>> {
+        panic!("STUB: not implemented");
     }
-
     fn query_terms<'a>(&'a self, visitor: &mut dyn FnMut(&'a Term, bool)) {
-        for disjunct in &self.disjuncts {
-            disjunct.query_terms(visitor);
-        }
+        panic!("STUB: not implemented");
     }
 }
-
 impl DisjunctionMaxQuery {
     /// Creates a new `DisjunctionMaxQuery` with tie breaker.
     pub fn with_tie_breaker(
         disjuncts: Vec<Box<dyn Query>>,
         tie_breaker: Score,
     ) -> DisjunctionMaxQuery {
-        DisjunctionMaxQuery {
-            disjuncts,
-            tie_breaker,
-        }
+        panic!("STUB: not implemented");
     }
-
     /// Creates a new `DisjunctionMaxQuery` with no tie breaker.
     pub fn new(disjuncts: Vec<Box<dyn Query>>) -> DisjunctionMaxQuery {
-        DisjunctionMaxQuery::with_tie_breaker(disjuncts, 0.0)
+        panic!("STUB: not implemented");
     }
 }

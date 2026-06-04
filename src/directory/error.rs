@@ -1,9 +1,7 @@
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::{fmt, io};
-
 use crate::Version;
-
 /// Error while trying to acquire a directory [lock](crate::directory::Lock).
 ///
 /// This is returned from [`Directory::acquire_lock`](crate::Directory::acquire_lock).
@@ -15,20 +13,20 @@ pub enum LockError {
     ///   `timeout` period.
     /// - In the context of a non-blocking lock, this means the lock was busy at the moment of the
     ///   call.
-    #[error("Could not acquire lock as it is already held, possibly by a different process.")]
+    #[error(
+        "Could not acquire lock as it is already held, possibly by a different process."
+    )]
     LockBusy,
     /// Trying to acquire a lock failed with an `IoError`
     #[error("Failed to acquire the lock due to an io:Error.")]
     IoError(Arc<io::Error>),
 }
-
 impl LockError {
     /// Wraps an io error.
     pub fn wrap_io_error(io_error: io::Error) -> Self {
-        Self::IoError(Arc::new(io_error))
+        panic!("STUB: not implemented");
     }
 }
-
 /// Error that may occur when opening a directory
 #[derive(Debug, Clone, Error)]
 pub enum OpenDirectoryError {
@@ -50,17 +48,12 @@ pub enum OpenDirectoryError {
         directory_path: PathBuf,
     },
 }
-
 impl OpenDirectoryError {
     /// Wraps an io error.
     pub fn wrap_io_error(io_error: io::Error, directory_path: PathBuf) -> Self {
-        Self::IoError {
-            io_error: Arc::new(io_error),
-            directory_path,
-        }
+        panic!("STUB: not implemented");
     }
 }
-
 /// Error that may occur when starting to write in a file
 #[derive(Debug, Clone, Error)]
 pub enum OpenWriteError {
@@ -78,14 +71,10 @@ pub enum OpenWriteError {
         filepath: PathBuf,
     },
 }
-
 impl OpenWriteError {
     /// Wraps an io error.
     pub fn wrap_io_error(io_error: io::Error, filepath: PathBuf) -> Self {
-        Self::IoError {
-            io_error: Arc::new(io_error),
-            filepath,
-        }
+        panic!("STUB: not implemented");
     }
 }
 /// Type of index incompatibility between the library and the index found on disk
@@ -107,47 +96,11 @@ pub enum Incompatibility {
         index_version: Version,
     },
 }
-
 impl fmt::Debug for Incompatibility {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> Result<(), fmt::Error> {
-        match self {
-            Incompatibility::CompressionMismatch {
-                library_compression_format,
-                index_compression_format,
-            } => {
-                let err = format!(
-                    "Library was compiled with {library_compression_format:?} compression, index \
-                     was compressed with {index_compression_format:?}"
-                );
-                let advice = format!(
-                    "Change the feature flag to {index_compression_format:?} and rebuild the \
-                     library"
-                );
-                write!(f, "{err}. {advice}")?;
-            }
-            Incompatibility::IndexMismatch {
-                library_version,
-                index_version,
-            } => {
-                let err = format!(
-                    "Library version: {}, index version: {}",
-                    library_version.index_format_version, index_version.index_format_version
-                );
-                // TODO make a more useful error message
-                // include the version range that supports this index_format_version
-                let advice = format!(
-                    "Change tantivy to a version compatible with index format {} (e.g. {}.{}.x) \
-                     and rebuild your project.",
-                    index_version.index_format_version, index_version.major, index_version.minor
-                );
-                write!(f, "{err}. {advice}")?;
-            }
-        }
-
-        Ok(())
+        panic!("STUB: not implemented");
     }
 }
-
 /// Error that may occur when accessing a file read
 #[derive(Debug, Clone, Error)]
 pub enum OpenReadError {
@@ -168,14 +121,10 @@ pub enum OpenReadError {
     #[error("Index version unsupported: {0:?}")]
     IncompatibleIndex(Incompatibility),
 }
-
 impl OpenReadError {
     /// Wraps an io error.
     pub fn wrap_io_error(io_error: io::Error, filepath: PathBuf) -> Self {
-        Self::IoError {
-            io_error: Arc::new(io_error),
-            filepath,
-        }
+        panic!("STUB: not implemented");
     }
 }
 /// Error that may occur when trying to delete a file
@@ -186,7 +135,9 @@ pub enum DeleteError {
     FileDoesNotExist(PathBuf),
     /// Any kind of IO error that happens when
     /// interacting with the underlying IO device.
-    #[error("The following IO error happened while deleting file '{filepath}': '{io_error:?}'.")]
+    #[error(
+        "The following IO error happened while deleting file '{filepath}': '{io_error:?}'."
+    )]
     IoError {
         /// The underlying `io::Error`.
         io_error: Arc<io::Error>,
@@ -194,9 +145,8 @@ pub enum DeleteError {
         filepath: PathBuf,
     },
 }
-
 impl From<Incompatibility> for OpenReadError {
     fn from(incompatibility: Incompatibility) -> Self {
-        OpenReadError::IncompatibleIndex(incompatibility)
+        panic!("STUB: not implemented");
     }
 }

@@ -1,7 +1,5 @@
 use std::path::PathBuf;
-
 use once_cell::sync::Lazy;
-
 /// A directory lock.
 ///
 /// A lock is associated with a specific path.
@@ -31,7 +29,6 @@ pub struct Lock {
     /// the lock.
     pub is_blocking: bool,
 }
-
 /// Only one process should be able to write tantivy's index at a time.
 /// This lock file, when present, is in charge of preventing other processes to open an
 /// `IndexWriter`.

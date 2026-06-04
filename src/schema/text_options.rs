@@ -1,12 +1,9 @@
 use std::borrow::Cow;
 use std::ops::BitOr;
-
 use serde::{Deserialize, Serialize};
-
 use super::flags::{CoerceFlag, FastFlag};
 use crate::schema::flags::{SchemaFlagList, StoredFlag};
 use crate::schema::IndexRecordOption;
-
 /// Define how a text field should be handled by tantivy.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, Default)]
 pub struct TextOptions {
@@ -22,7 +19,6 @@ pub struct TextOptions {
     /// coerce values into string if they are not of type string
     coerce: bool,
 }
-
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(untagged)]
 /// Enum to control how the fast field setting of a text field.
@@ -33,83 +29,46 @@ pub(crate) enum FastFieldTextOptions {
     /// `Index::fast_field_tokenizer`.
     EnabledWithTokenizer { with_tokenizer: TokenizerName },
 }
-
 impl Default for FastFieldTextOptions {
     fn default() -> Self {
-        FastFieldTextOptions::IsEnabled(false)
+        panic!("STUB: not implemented");
     }
 }
-
 impl BitOr<FastFieldTextOptions> for FastFieldTextOptions {
     type Output = FastFieldTextOptions;
-
     fn bitor(self, other: FastFieldTextOptions) -> FastFieldTextOptions {
-        match (self, other) {
-            (
-                FastFieldTextOptions::EnabledWithTokenizer {
-                    with_tokenizer: tokenizer,
-                },
-                _,
-            )
-            | (
-                _,
-                FastFieldTextOptions::EnabledWithTokenizer {
-                    with_tokenizer: tokenizer,
-                },
-            ) => FastFieldTextOptions::EnabledWithTokenizer {
-                with_tokenizer: tokenizer,
-            },
-            (FastFieldTextOptions::IsEnabled(true), _)
-            | (_, FastFieldTextOptions::IsEnabled(true)) => FastFieldTextOptions::IsEnabled(true),
-            (_, FastFieldTextOptions::IsEnabled(false)) => FastFieldTextOptions::IsEnabled(false),
-        }
+        panic!("STUB: not implemented");
     }
 }
-
 fn is_false(val: &bool) -> bool {
-    !val
+    panic!("STUB: not implemented");
 }
-
 impl TextOptions {
     /// Returns the indexing options.
     #[inline]
     pub fn get_indexing_options(&self) -> Option<&TextFieldIndexing> {
-        self.indexing.as_ref()
+        panic!("STUB: not implemented");
     }
-
     /// Returns true if the text is to be stored.
     #[inline]
     pub fn is_stored(&self) -> bool {
-        self.stored
+        panic!("STUB: not implemented");
     }
-
     /// Returns true if and only if the value is a fast field.
     #[inline]
     pub fn is_fast(&self) -> bool {
-        matches!(self.fast, FastFieldTextOptions::IsEnabled(true))
-            || matches!(
-                &self.fast,
-                FastFieldTextOptions::EnabledWithTokenizer { with_tokenizer: _ }
-            )
+        panic!("STUB: not implemented");
     }
-
     /// Returns true if and only if the value is a fast field.
     #[inline]
     pub fn get_fast_field_tokenizer_name(&self) -> Option<&str> {
-        match &self.fast {
-            FastFieldTextOptions::IsEnabled(true) | FastFieldTextOptions::IsEnabled(false) => None,
-            FastFieldTextOptions::EnabledWithTokenizer {
-                with_tokenizer: tokenizer,
-            } => Some(tokenizer.name()),
-        }
+        panic!("STUB: not implemented");
     }
-
     /// Returns true if values should be coerced to strings (numbers, null).
     #[inline]
     pub fn should_coerce(&self) -> bool {
-        self.coerce
+        panic!("STUB: not implemented");
     }
-
     /// Set the field as a fast field.
     ///
     /// Fast fields are designed for random access.
@@ -127,64 +86,44 @@ impl TextOptions {
     /// from the dictionary.
     #[must_use]
     pub fn set_fast(mut self, tokenizer_name: Option<&str>) -> TextOptions {
-        if let Some(tokenizer) = tokenizer_name {
-            let tokenizer = TokenizerName::from_name(tokenizer);
-            self.fast = FastFieldTextOptions::EnabledWithTokenizer {
-                with_tokenizer: tokenizer,
-            }
-        } else {
-            self.fast = FastFieldTextOptions::IsEnabled(true);
-        }
-        self
+        panic!("STUB: not implemented");
     }
-
     /// Coerce values if they are not of type string. Defaults to false.
     #[must_use]
     pub fn set_coerce(mut self) -> TextOptions {
-        self.coerce = true;
-        self
+        panic!("STUB: not implemented");
     }
-
     /// Sets the field as stored.
     #[must_use]
     pub fn set_stored(mut self) -> TextOptions {
-        self.stored = true;
-        self
+        panic!("STUB: not implemented");
     }
-
     /// Sets the field as indexed, with the specific indexing options.
     #[must_use]
     pub fn set_indexing_options(mut self, indexing: TextFieldIndexing) -> TextOptions {
-        self.indexing = Some(indexing);
-        self
+        panic!("STUB: not implemented");
     }
 }
-
 #[derive(Clone, PartialEq, Debug, Eq, Serialize, Deserialize)]
 pub(crate) struct TokenizerName(Cow<'static, str>);
-
 const DEFAULT_TOKENIZER_NAME: &str = "default";
-
 const NO_TOKENIZER_NAME: &str = "raw";
-
 impl Default for TokenizerName {
     fn default() -> Self {
-        TokenizerName::from_static(DEFAULT_TOKENIZER_NAME)
+        panic!("STUB: not implemented");
     }
 }
-
 impl TokenizerName {
     pub const fn from_static(name: &'static str) -> Self {
         TokenizerName(Cow::Borrowed(name))
     }
     pub(crate) fn from_name(name: &str) -> Self {
-        TokenizerName(Cow::Owned(name.to_string()))
+        panic!("STUB: not implemented");
     }
     pub(crate) fn name(&self) -> &str {
-        &self.0
+        panic!("STUB: not implemented");
     }
 }
-
 /// Configuration defining indexing for a text field.
 ///
 /// It defines
@@ -203,63 +142,50 @@ pub struct TextFieldIndexing {
     #[serde(default)]
     tokenizer: TokenizerName,
 }
-
 pub(crate) fn default_fieldnorms() -> bool {
-    true
+    panic!("STUB: not implemented");
 }
-
 impl Default for TextFieldIndexing {
     fn default() -> TextFieldIndexing {
-        TextFieldIndexing {
-            tokenizer: TokenizerName::default(),
-            record: IndexRecordOption::default(),
-            fieldnorms: default_fieldnorms(),
-        }
+        panic!("STUB: not implemented");
     }
 }
-
 impl TextFieldIndexing {
     /// Sets the tokenizer to be used for a given field.
     #[must_use]
     pub fn set_tokenizer(mut self, tokenizer_name: &str) -> TextFieldIndexing {
-        self.tokenizer = TokenizerName::from_name(tokenizer_name);
-        self
+        panic!("STUB: not implemented");
     }
-
     /// Returns the tokenizer that will be used for this field.
     pub fn tokenizer(&self) -> &str {
-        self.tokenizer.name()
+        panic!("STUB: not implemented");
     }
-
     /// Sets fieldnorms
     #[must_use]
     pub fn set_fieldnorms(mut self, fieldnorms: bool) -> TextFieldIndexing {
-        self.fieldnorms = fieldnorms;
-        self
+        panic!("STUB: not implemented");
     }
-
     /// Returns true if and only if [fieldnorms](crate::fieldnorm) are stored.
     pub fn fieldnorms(&self) -> bool {
-        self.fieldnorms
+        panic!("STUB: not implemented");
     }
-
     /// Sets which information should be indexed with the tokens.
     ///
     /// See [`IndexRecordOption`] for more detail.
     #[must_use]
-    pub fn set_index_option(mut self, index_option: IndexRecordOption) -> TextFieldIndexing {
-        self.record = index_option;
-        self
+    pub fn set_index_option(
+        mut self,
+        index_option: IndexRecordOption,
+    ) -> TextFieldIndexing {
+        panic!("STUB: not implemented");
     }
-
     /// Returns the indexing options associated with this field.
     ///
     /// See [`IndexRecordOption`] for more detail.
     pub fn index_option(&self) -> IndexRecordOption {
-        self.record
+        panic!("STUB: not implemented");
     }
 }
-
 /// The field will be untokenized and indexed.
 pub const STRING: TextOptions = TextOptions {
     indexing: Some(TextFieldIndexing {
@@ -271,7 +197,6 @@ pub const STRING: TextOptions = TextOptions {
     fast: FastFieldTextOptions::IsEnabled(false),
     coerce: false,
 };
-
 /// The field will be tokenized and indexed.
 pub const TEXT: TextOptions = TextOptions {
     indexing: Some(TextFieldIndexing {
@@ -283,60 +208,32 @@ pub const TEXT: TextOptions = TextOptions {
     coerce: false,
     fast: FastFieldTextOptions::IsEnabled(false),
 };
-
 impl<T: Into<TextOptions>> BitOr<T> for TextOptions {
     type Output = TextOptions;
-
     fn bitor(self, other: T) -> TextOptions {
-        let other = other.into();
-        TextOptions {
-            indexing: self.indexing.or(other.indexing),
-            stored: self.stored | other.stored,
-            fast: self.fast | other.fast,
-            coerce: self.coerce | other.coerce,
-        }
+        panic!("STUB: not implemented");
     }
 }
-
 impl From<()> for TextOptions {
     fn from(_: ()) -> TextOptions {
-        TextOptions::default()
+        panic!("STUB: not implemented");
     }
 }
-
 impl From<StoredFlag> for TextOptions {
     fn from(_: StoredFlag) -> TextOptions {
-        TextOptions {
-            indexing: None,
-            stored: true,
-            fast: FastFieldTextOptions::default(),
-            coerce: false,
-        }
+        panic!("STUB: not implemented");
     }
 }
-
 impl From<CoerceFlag> for TextOptions {
     fn from(_: CoerceFlag) -> TextOptions {
-        TextOptions {
-            indexing: None,
-            stored: false,
-            fast: FastFieldTextOptions::default(),
-            coerce: true,
-        }
+        panic!("STUB: not implemented");
     }
 }
-
 impl From<FastFlag> for TextOptions {
     fn from(_: FastFlag) -> TextOptions {
-        TextOptions {
-            indexing: None,
-            stored: false,
-            fast: FastFieldTextOptions::IsEnabled(true),
-            coerce: false,
-        }
+        panic!("STUB: not implemented");
     }
 }
-
 impl<Head, Tail> From<SchemaFlagList<Head, Tail>> for TextOptions
 where
     Head: Clone,
@@ -344,15 +241,13 @@ where
     Self: BitOr<Output = Self> + From<Head> + From<Tail>,
 {
     fn from(head_tail: SchemaFlagList<Head, Tail>) -> Self {
-        Self::from(head_tail.head) | Self::from(head_tail.tail)
+        panic!("STUB: not implemented");
     }
 }
-
 #[cfg(test)]
 mod tests {
     use crate::schema::text_options::{FastFieldTextOptions, TokenizerName};
     use crate::schema::*;
-
     #[test]
     fn test_field_options() {
         let field_options = STORED | TEXT;
@@ -363,17 +258,16 @@ mod tests {
         let schema = schema_builder.build();
         let field = schema.get_field("body").unwrap();
         let field_entry = schema.get_field_entry(field);
-        assert!(matches!(field_entry.field_type(),
-                FieldType::Str(text_options)
-                if text_options.get_indexing_options().unwrap().tokenizer() == "default"));
+        assert!(
+            matches!(field_entry.field_type(), FieldType::Str(text_options) if
+            text_options.get_indexing_options().unwrap().tokenizer() == "default")
+        );
     }
-
     #[test]
     fn test_cmp_index_record_option() {
         assert!(IndexRecordOption::WithFreqsAndPositions > IndexRecordOption::WithFreqs);
         assert!(IndexRecordOption::WithFreqs > IndexRecordOption::Basic);
     }
-
     #[test]
     fn serde_default_test() {
         let json = r#"
@@ -393,7 +287,6 @@ mod tests {
         let options3: TextOptions = serde_json::from_str("{}").unwrap();
         assert_eq!(options3.indexing, None);
     }
-
     #[test]
     fn serde_fast_field_tokenizer() {
         let json = r#" {
@@ -401,36 +294,36 @@ mod tests {
         } "#;
         let options: TextOptions = serde_json::from_str(json).unwrap();
         assert_eq!(
-            options.fast,
-            FastFieldTextOptions::EnabledWithTokenizer {
-                with_tokenizer: TokenizerName::from_static("default")
-            }
+            options.fast, FastFieldTextOptions::EnabledWithTokenizer { with_tokenizer :
+            TokenizerName::from_static("default") }
         );
-        let options: TextOptions =
-            serde_json::from_str(&serde_json::to_string(&options).unwrap()).unwrap();
+        let options: TextOptions = serde_json::from_str(
+                &serde_json::to_string(&options).unwrap(),
+            )
+            .unwrap();
         assert_eq!(
-            options.fast,
-            FastFieldTextOptions::EnabledWithTokenizer {
-                with_tokenizer: TokenizerName::from_static("default")
-            }
+            options.fast, FastFieldTextOptions::EnabledWithTokenizer { with_tokenizer :
+            TokenizerName::from_static("default") }
         );
-
         let json = r#" {
             "fast": true
         } "#;
         let options: TextOptions = serde_json::from_str(json).unwrap();
         assert_eq!(options.fast, FastFieldTextOptions::IsEnabled(true));
-        let options: TextOptions =
-            serde_json::from_str(&serde_json::to_string(&options).unwrap()).unwrap();
+        let options: TextOptions = serde_json::from_str(
+                &serde_json::to_string(&options).unwrap(),
+            )
+            .unwrap();
         assert_eq!(options.fast, FastFieldTextOptions::IsEnabled(true));
-
         let json = r#" {
             "fast": false
         } "#;
         let options: TextOptions = serde_json::from_str(json).unwrap();
         assert_eq!(options.fast, FastFieldTextOptions::IsEnabled(false));
-        let options: TextOptions =
-            serde_json::from_str(&serde_json::to_string(&options).unwrap()).unwrap();
+        let options: TextOptions = serde_json::from_str(
+                &serde_json::to_string(&options).unwrap(),
+            )
+            .unwrap();
         assert_eq!(options.fast, FastFieldTextOptions::IsEnabled(false));
     }
 }

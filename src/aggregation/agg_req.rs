@@ -25,28 +25,23 @@
 //! }"#;
 //! let _agg_req: Aggregations = serde_json::from_str(elasticsearch_compatible_json_req).unwrap();
 //! ```
-
 use std::collections::HashSet;
-
 use rustc_hash::FxHashMap;
 use serde::{Deserialize, Serialize};
-
 use super::bucket::{
-    CompositeAggregation, DateHistogramAggregationReq, FilterAggregation, HistogramAggregation,
-    RangeAggregation, TermsAggregation,
+    CompositeAggregation, DateHistogramAggregationReq, FilterAggregation,
+    HistogramAggregation, RangeAggregation, TermsAggregation,
 };
 use super::metric::{
-    AverageAggregation, CardinalityAggregationReq, CountAggregation, ExtendedStatsAggregation,
-    MaxAggregation, MinAggregation, PercentilesAggregationReq, StatsAggregation, SumAggregation,
-    TopHitsAggregationReq,
+    AverageAggregation, CardinalityAggregationReq, CountAggregation,
+    ExtendedStatsAggregation, MaxAggregation, MinAggregation, PercentilesAggregationReq,
+    StatsAggregation, SumAggregation, TopHitsAggregationReq,
 };
-
 /// The top-level aggregation request structure, which contains [`Aggregation`] and their user
 /// defined names. It is also used in buckets aggregations to define sub-aggregations.
 ///
 /// The key is the user defined name of the aggregation.
 pub type Aggregations = FxHashMap<String, Aggregation>;
-
 /// Aggregation request.
 ///
 /// An aggregation is either a bucket or a metric.
@@ -61,7 +56,6 @@ pub struct Aggregation {
     #[serde(skip_serializing_if = "Aggregations::is_empty")]
     pub sub_aggregation: Aggregations,
 }
-
 /// In order to display proper error message, we cannot rely on flattening
 /// the json enum. Instead we introduce an intermediary struct to separate
 /// the aggregation from the subaggregation.
@@ -73,48 +67,24 @@ struct AggregationForDeserialization {
     #[serde(default)]
     pub sub_aggregation: Aggregations,
 }
-
 impl TryFrom<AggregationForDeserialization> for Aggregation {
     type Error = serde_json::Error;
-
     fn try_from(value: AggregationForDeserialization) -> serde_json::Result<Self> {
-        let AggregationForDeserialization {
-            aggs_remaining_json,
-            sub_aggregation,
-        } = value;
-        let agg: AggregationVariants = serde_json::from_value(aggs_remaining_json)?;
-        Ok(Aggregation {
-            agg,
-            sub_aggregation,
-        })
+        panic!("STUB: not implemented");
     }
 }
-
 impl Aggregation {
     pub(crate) fn sub_aggregation(&self) -> &Aggregations {
-        &self.sub_aggregation
+        panic!("STUB: not implemented");
     }
-
     fn get_fast_field_names(&self, fast_field_names: &mut HashSet<String>) {
-        fast_field_names.extend(
-            self.agg
-                .get_fast_field_names()
-                .iter()
-                .map(|s| s.to_string()),
-        );
-        fast_field_names.extend(get_fast_field_names(&self.sub_aggregation));
+        panic!("STUB: not implemented");
     }
 }
-
 /// Extract all fast field names used in the tree.
 pub fn get_fast_field_names(aggs: &Aggregations) -> HashSet<String> {
-    let mut fast_field_names = Default::default();
-    for el in aggs.values() {
-        el.get_fast_field_names(&mut fast_field_names)
-    }
-    fast_field_names
+    panic!("STUB: not implemented");
 }
-
 /// Validates that all fields referenced in the aggregation request exist in the schema
 /// and are configured as fast fields.
 ///
@@ -158,32 +128,11 @@ pub fn validate_aggregation_fields_exist(
     aggs: &Aggregations,
     reader: &crate::SegmentReader,
 ) -> crate::Result<()> {
-    let field_names = get_fast_field_names(aggs);
-    let schema = reader.schema();
-
-    for field_name in field_names {
-        // Check if the field is either directly in the schema or could be part of a json field
-        // present in the schema, and verify it's a fast field.
-        if let Some((field, _path)) = schema.find_field(&field_name) {
-            let field_type = schema.get_field_entry(field).field_type();
-            if !field_type.is_fast() {
-                return Err(crate::TantivyError::SchemaError(format!(
-                    "Field '{}' is not a fast field. Aggregations require fast fields.",
-                    field_name
-                )));
-            }
-        } else {
-            return Err(crate::TantivyError::FieldNotFound(field_name));
-        }
-    }
-
-    Ok(())
+    panic!("STUB: not implemented");
 }
-
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 /// All aggregation types.
 pub enum AggregationVariants {
-    // Bucket aggregation types
     /// Put data into buckets of user-defined ranges.
     #[serde(rename = "range")]
     Range(RangeAggregation),
@@ -202,8 +151,6 @@ pub enum AggregationVariants {
     /// Multi-dimensional, paginable bucket aggregation.
     #[serde(rename = "composite")]
     Composite(CompositeAggregation),
-
-    // Metric aggregation types
     /// Computes the average of the extracted values.
     #[serde(rename = "avg")]
     Average(AverageAggregation),
@@ -238,74 +185,30 @@ pub enum AggregationVariants {
     #[serde(rename = "cardinality")]
     Cardinality(CardinalityAggregationReq),
 }
-
 impl AggregationVariants {
     /// Returns the name of the fields used by the aggregation.
     pub fn get_fast_field_names(&self) -> Vec<&str> {
-        match self {
-            AggregationVariants::Terms(terms) => vec![terms.field.as_str()],
-            AggregationVariants::Range(range) => vec![range.field.as_str()],
-            AggregationVariants::Histogram(histogram) => vec![histogram.field.as_str()],
-            AggregationVariants::DateHistogram(histogram) => vec![histogram.field.as_str()],
-            AggregationVariants::Filter(filter) => filter.get_fast_field_names(),
-            AggregationVariants::Composite(composite) => composite
-                .sources
-                .iter()
-                .map(|source| source.field())
-                .collect(),
-            AggregationVariants::Average(avg) => vec![avg.field_name()],
-            AggregationVariants::Count(count) => vec![count.field_name()],
-            AggregationVariants::Max(max) => vec![max.field_name()],
-            AggregationVariants::Min(min) => vec![min.field_name()],
-            AggregationVariants::Stats(stats) => vec![stats.field_name()],
-            AggregationVariants::ExtendedStats(extended_stats) => vec![extended_stats.field_name()],
-            AggregationVariants::Sum(sum) => vec![sum.field_name()],
-            AggregationVariants::Percentiles(per) => vec![per.field_name()],
-            AggregationVariants::TopHits(top_hits) => top_hits.field_names(),
-            AggregationVariants::Cardinality(per) => vec![per.field_name()],
-        }
+        panic!("STUB: not implemented");
     }
-
     pub(crate) fn as_range(&self) -> Option<&RangeAggregation> {
-        match &self {
-            AggregationVariants::Range(range) => Some(range),
-            _ => None,
-        }
+        panic!("STUB: not implemented");
     }
     pub(crate) fn as_histogram(&self) -> crate::Result<Option<HistogramAggregation>> {
-        match &self {
-            AggregationVariants::Histogram(histogram) => Ok(Some(histogram.clone())),
-            AggregationVariants::DateHistogram(histogram) => {
-                Ok(Some(histogram.to_histogram_req()?))
-            }
-            _ => Ok(None),
-        }
+        panic!("STUB: not implemented");
     }
     pub(crate) fn as_term(&self) -> Option<&TermsAggregation> {
-        match &self {
-            AggregationVariants::Terms(terms) => Some(terms),
-            _ => None,
-        }
+        panic!("STUB: not implemented");
     }
     pub(crate) fn as_composite(&self) -> Option<&CompositeAggregation> {
-        match &self {
-            AggregationVariants::Composite(composite) => Some(composite),
-            _ => None,
-        }
+        panic!("STUB: not implemented");
     }
     pub(crate) fn as_percentile(&self) -> Option<&PercentilesAggregationReq> {
-        match &self {
-            AggregationVariants::Percentiles(percentile_req) => Some(percentile_req),
-            _ => None,
-        }
+        panic!("STUB: not implemented");
     }
 }
-
 #[cfg(test)]
 mod tests {
-
     use super::*;
-
     #[test]
     fn deser_json_test() {
         let agg_req_json = r#"{
@@ -318,7 +221,6 @@ mod tests {
         }"#;
         let _agg_req: Aggregations = serde_json::from_str(agg_req_json).unwrap();
     }
-
     #[test]
     fn deser_json_test_bucket() {
         let agg_req_json = r#"
@@ -346,10 +248,8 @@ mod tests {
             }
         }
     } "#;
-
         let _agg_req: Aggregations = serde_json::from_str(agg_req_json).unwrap();
     }
-
     #[test]
     fn test_metric_aggregations_deser() {
         let agg_req_json = r#"{
@@ -361,27 +261,31 @@ mod tests {
             "price_sum": { "sum": { "field": "price" } }
         }"#;
         let agg_req: Aggregations = serde_json::from_str(agg_req_json).unwrap();
-
         assert!(
-            matches!(&agg_req.get("price_avg").unwrap().agg, AggregationVariants::Average(avg) if avg.field == "price")
+            matches!(& agg_req.get("price_avg").unwrap().agg,
+            AggregationVariants::Average(avg) if avg.field == "price")
         );
         assert!(
-            matches!(&agg_req.get("price_count").unwrap().agg, AggregationVariants::Count(count) if count.field == "price")
+            matches!(& agg_req.get("price_count").unwrap().agg,
+            AggregationVariants::Count(count) if count.field == "price")
         );
         assert!(
-            matches!(&agg_req.get("price_max").unwrap().agg, AggregationVariants::Max(max) if max.field == "price")
+            matches!(& agg_req.get("price_max").unwrap().agg,
+            AggregationVariants::Max(max) if max.field == "price")
         );
         assert!(
-            matches!(&agg_req.get("price_min").unwrap().agg, AggregationVariants::Min(min) if min.field == "price")
+            matches!(& agg_req.get("price_min").unwrap().agg,
+            AggregationVariants::Min(min) if min.field == "price")
         );
         assert!(
-            matches!(&agg_req.get("price_stats").unwrap().agg, AggregationVariants::Stats(stats) if stats.field == "price")
+            matches!(& agg_req.get("price_stats").unwrap().agg,
+            AggregationVariants::Stats(stats) if stats.field == "price")
         );
         assert!(
-            matches!(&agg_req.get("price_sum").unwrap().agg, AggregationVariants::Sum(sum) if sum.field == "price")
+            matches!(& agg_req.get("price_sum").unwrap().agg,
+            AggregationVariants::Sum(sum) if sum.field == "price")
         );
     }
-
     #[test]
     fn serialize_to_json_test() {
         let elasticsearch_compatible_json_req = r#"{
@@ -408,66 +312,38 @@ mod tests {
     }
   }
 }"#;
-
-        let agg_req1: Aggregations =
-            { serde_json::from_str(elasticsearch_compatible_json_req).unwrap() };
-
+        let agg_req1: Aggregations = {
+            serde_json::from_str(elasticsearch_compatible_json_req).unwrap()
+        };
         let agg_req2: String = serde_json::to_string_pretty(&agg_req1).unwrap();
         assert_eq!(agg_req2, elasticsearch_compatible_json_req);
     }
-
     #[test]
     fn test_get_fast_field_names() {
         let range_agg: Aggregation = {
-            serde_json::from_value(json!({
-                "range": {
-                    "field": "score",
-                    "ranges": [
-                        { "to": 3.0 },
-                        { "from": 3.0, "to": 7.0 },
-                        { "from": 7.0, "to": 20.0 },
-                        { "from": 20.0 }
-                    ],
-                }
-
-            }))
-            .unwrap()
+            serde_json::from_value(
+                    json!(
+                        { "range" : { "field" : "score", "ranges" : [{ "to" : 3.0 }, {
+                        "from" : 3.0, "to" : 7.0 }, { "from" : 7.0, "to" : 20.0 }, {
+                        "from" : 20.0 }], } }
+                    ),
+                )
+                .unwrap()
         };
-
         let agg_req1: Aggregations = {
-            serde_json::from_value(json!({
-                "range1": range_agg,
-                "range2":{
-                    "range": {
-                        "field": "score2",
-                        "ranges": [
-                            { "to": 3.0 },
-                            { "from": 3.0, "to": 7.0 },
-                            { "from": 7.0, "to": 20.0 },
-                            { "from": 20.0 }
-                        ],
-                    },
-                    "aggs": {
-                        "metric": {
-                            "avg": {
-                                "field": "field123"
-                            }
-                        }
-                    }
-                }
-            }))
-            .unwrap()
+            serde_json::from_value(
+                    json!(
+                        { "range1" : range_agg, "range2" : { "range" : { "field" :
+                        "score2", "ranges" : [{ "to" : 3.0 }, { "from" : 3.0, "to" : 7.0
+                        }, { "from" : 7.0, "to" : 20.0 }, { "from" : 20.0 }], }, "aggs" :
+                        { "metric" : { "avg" : { "field" : "field123" } } } } }
+                    ),
+                )
+                .unwrap()
         };
-
         assert_eq!(
-            get_fast_field_names(&agg_req1),
-            vec![
-                "score".to_string(),
-                "score2".to_string(),
-                "field123".to_string()
-            ]
-            .into_iter()
-            .collect()
+            get_fast_field_names(& agg_req1), vec!["score".to_string(), "score2"
+            .to_string(), "field123".to_string()] .into_iter().collect()
         )
     }
 }

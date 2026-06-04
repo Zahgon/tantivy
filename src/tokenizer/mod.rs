@@ -137,11 +137,9 @@ mod tokenized_string;
 mod tokenizer;
 mod tokenizer_manager;
 mod whitespace_tokenizer;
-
 #[cfg(feature = "stemmer")]
 mod stemmer;
 pub use tokenizer_api::{BoxTokenStream, Token, TokenFilter, TokenStream, Tokenizer};
-
 pub use self::alphanum_only::AlphaNumOnlyFilter;
 pub use self::ascii_folding_filter::AsciiFoldingFilter;
 pub use self::facet_tokenizer::FacetTokenizer;
@@ -159,33 +157,31 @@ pub use self::tokenized_string::{PreTokenizedStream, PreTokenizedString};
 pub use self::tokenizer::{TextAnalyzer, TextAnalyzerBuilder};
 pub use self::tokenizer_manager::TokenizerManager;
 pub use self::whitespace_tokenizer::WhitespaceTokenizer;
-
 /// Maximum authorized len (in bytes) for a token.
 ///
 /// Tokenizers are in charge of not emitting tokens larger than this value.
 /// Currently, if a faulty tokenizer implementation emits tokens with a length larger than
 /// `2^16 - 1 - 5`, the token will simply be ignored downstream.
 pub const MAX_TOKEN_LEN: usize = u16::MAX as usize - 5;
-
 #[cfg(test)]
 pub(crate) mod tests {
     use super::{Token, TokenizerManager};
-
     /// This is a function that can be used in tests and doc tests
     /// to assert a token's correctness.
-    pub fn assert_token(token: &Token, position: usize, text: &str, from: usize, to: usize) {
+    pub fn assert_token(
+        token: &Token,
+        position: usize,
+        text: &str,
+        from: usize,
+        to: usize,
+    ) {
         assert_eq!(
-            token.position, position,
-            "expected position {position} but {token:?}"
+            token.position, position, "expected position {position} but {token:?}"
         );
         assert_eq!(token.text, text, "expected text {text} but {token:?}");
-        assert_eq!(
-            token.offset_from, from,
-            "expected offset_from {from} but {token:?}"
-        );
+        assert_eq!(token.offset_from, from, "expected offset_from {from} but {token:?}");
         assert_eq!(token.offset_to, to, "expected offset_to {to} but {token:?}");
     }
-
     #[test]
     fn test_raw_tokenizer2() {
         let tokenizer_manager = TokenizerManager::default();
@@ -195,20 +191,16 @@ pub(crate) mod tests {
             let mut add_token = |token: &Token| {
                 tokens.push(token.clone());
             };
-            en_tokenizer
-                .token_stream("Hello, happy tax payer!")
-                .process(&mut add_token);
+            en_tokenizer.token_stream("Hello, happy tax payer!").process(&mut add_token);
         }
         assert_eq!(tokens.len(), 1);
         assert_token(&tokens[0], 0, "Hello, happy tax payer!", 0, 23);
     }
-
     #[test]
     fn test_tokenizer_does_not_exist() {
         let tokenizer_manager = TokenizerManager::default();
         assert!(tokenizer_manager.get("en_doesnotexist").is_none());
     }
-
     #[test]
     fn test_tokenizer_empty() {
         let tokenizer_manager = TokenizerManager::default();
@@ -234,7 +226,6 @@ pub(crate) mod tests {
             assert!(tokens.is_empty());
         }
     }
-
     #[test]
     fn test_whitespace_tokenizer() {
         let tokenizer_manager = TokenizerManager::default();
@@ -244,11 +235,8 @@ pub(crate) mod tests {
             let mut add_token = |token: &Token| {
                 tokens.push(token.clone());
             };
-            ws_tokenizer
-                .token_stream("Hello, happy tax payer!")
-                .process(&mut add_token);
+            ws_tokenizer.token_stream("Hello, happy tax payer!").process(&mut add_token);
         }
-
         assert_eq!(tokens.len(), 4);
         assert_token(&tokens[0], 0, "Hello,", 0, 6);
         assert_token(&tokens[1], 1, "happy", 7, 12);

@@ -1,7 +1,5 @@
 use stacker::{ArenaHashMap, MemoryArena};
-
 use crate::indexer::path_to_unordered_id::PathToUnorderedId;
-
 /// IndexingContext contains all of the transient memory arenas
 /// required for building the inverted index.
 pub(crate) struct IndexingContext {
@@ -12,20 +10,13 @@ pub(crate) struct IndexingContext {
     pub arena: MemoryArena,
     pub path_to_unordered_id: PathToUnorderedId,
 }
-
 impl IndexingContext {
     /// Create a new IndexingContext given the size of the term hash map.
     pub(crate) fn new(table_size: usize) -> IndexingContext {
-        let term_index = ArenaHashMap::with_capacity(table_size);
-        IndexingContext {
-            arena: MemoryArena::default(),
-            term_index,
-            path_to_unordered_id: PathToUnorderedId::default(),
-        }
+        panic!("STUB: not implemented");
     }
-
     /// Returns the memory usage for the inverted index memory arenas, in bytes.
     pub(crate) fn mem_usage(&self) -> usize {
-        self.term_index.mem_usage() + self.arena.mem_usage()
+        panic!("STUB: not implemented");
     }
 }

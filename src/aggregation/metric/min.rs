@@ -1,10 +1,7 @@
 use std::fmt::Debug;
-
 use serde::{Deserialize, Serialize};
-
 use super::*;
 use crate::aggregation::*;
-
 /// A single-value metric aggregation that computes the minimum of numeric values that are
 /// extracted from the aggregated documents.
 /// See [super::SingleMetricResult] for return value.
@@ -28,39 +25,33 @@ pub struct MinAggregation {
     #[serde(default, deserialize_with = "deserialize_option_f64")]
     pub missing: Option<f64>,
 }
-
 impl MinAggregation {
     /// Creates a new [`MinAggregation`] instance from a field name.
     pub fn from_field_name(field_name: String) -> Self {
-        Self {
-            field: field_name,
-            missing: None,
-        }
+        panic!("STUB: not implemented");
     }
     /// Returns the field name the aggregation is computed on.
     pub fn field_name(&self) -> &str {
-        &self.field
+        panic!("STUB: not implemented");
     }
 }
-
 /// Intermediate result of the minimum aggregation that can be combined with other intermediate
 /// results.
 #[derive(Default, Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct IntermediateMin {
     stats: IntermediateStats,
 }
-
 impl IntermediateMin {
     /// Creates a new [`IntermediateMin`] instance from a [`SegmentStatsCollector`].
     pub(crate) fn from_stats(stats: IntermediateStats) -> Self {
-        Self { stats }
+        panic!("STUB: not implemented");
     }
     /// Merges the other intermediate result into self.
     pub fn merge_fruits(&mut self, other: IntermediateMin) {
-        self.stats.merge_fruits(other.stats);
+        panic!("STUB: not implemented");
     }
     /// Computes the final minimum value.
     pub fn finalize(&self) -> Option<f64> {
-        self.stats.finalize().min
+        panic!("STUB: not implemented");
     }
 }

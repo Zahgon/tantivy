@@ -42,31 +42,21 @@
 /// # }
 /// ```
 #[macro_export]
-macro_rules! doc(
+macro_rules! doc {
     () => {
-        {
-            ($crate::TantivyDocument::default())
-        }
-    }; // avoids a warning due to the useless `mut`.
+        { ($crate::TantivyDocument::default()) }
+    };
     ($($field:expr => $value:expr),*) => {
-        {
-            let mut document = $crate::TantivyDocument::default();
-            $(
-                document.add_field_value($field, &$value);
-            )*
-            document
-        }
+        { let mut document = $crate::TantivyDocument::default(); $(document
+        .add_field_value($field, &$value);)* document }
     };
-    // if there is a trailing comma retry with the trailing comma stripped.
-    ($($field:expr => $value:expr),+ ,) => {
-        doc!( $( $field => $value ), *)
+    ($($field:expr => $value:expr),+,) => {
+        doc!($($field => $value),*)
     };
-);
-
+}
 #[cfg(test)]
 mod test {
     use crate::schema::{Schema, FAST, TEXT};
-
     #[test]
     fn test_doc_basic() {
         let mut schema_builder = Schema::builder();
@@ -75,12 +65,9 @@ mod test {
         let likes = schema_builder.add_u64_field("num_u64", FAST);
         let _schema = schema_builder.build();
         let _doc = doc!(
-        title => "Life Aquatic",
-        author => "Wes Anderson",
-        likes => 4u64
+            title => "Life Aquatic", author => "Wes Anderson", likes => 4u64
         );
     }
-
     #[test]
     fn test_doc_trailing_comma() {
         let mut schema_builder = Schema::builder();
@@ -89,9 +76,7 @@ mod test {
         let likes = schema_builder.add_u64_field("num_u64", FAST);
         let _schema = schema_builder.build();
         let _doc = doc!(
-        title => "Life Aquatic",
-        author => "Wes Anderson",
-        likes => 4u64,
+            title => "Life Aquatic", author => "Wes Anderson", likes => 4u64,
         );
     }
 }

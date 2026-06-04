@@ -30,24 +30,17 @@
 //! The skip widths encoded separately makes it easy and fast to rapidly skip over n positions.
 mod reader;
 mod serializer;
-
 use bitpacking::{BitPacker, BitPacker4x};
-
 pub use self::reader::PositionReader;
 pub use self::serializer::PositionSerializer;
-
 const COMPRESSION_BLOCK_SIZE: usize = BitPacker4x::BLOCK_LEN;
-
 #[cfg(test)]
 pub(crate) mod tests {
-
     use proptest::prelude::*;
     use proptest::sample::select;
-
     use super::PositionSerializer;
     use crate::directory::OwnedBytes;
     use crate::positions::reader::PositionReader;
-
     fn create_positions_data(vals: &[u32]) -> crate::Result<OwnedBytes> {
         let mut positions_buffer = vec![];
         let mut serializer = PositionSerializer::new(&mut positions_buffer);
@@ -56,7 +49,6 @@ pub(crate) mod tests {
         serializer.close()?;
         Ok(OwnedBytes::new(positions_buffer))
     }
-
     fn gen_delta_positions() -> BoxedStrategy<Vec<u32>> {
         select(&[0, 1, 70, 127, 128, 129, 200, 255, 256, 257, 270][..])
             .prop_flat_map(|num_delta_positions| {
@@ -67,20 +59,14 @@ pub(crate) mod tests {
             })
             .boxed()
     }
-
     proptest! {
-        #[test]
-        fn test_position_delta(delta_positions in gen_delta_positions()) {
-            let delta_positions_data = create_positions_data(&delta_positions).unwrap();
-            let mut position_reader = PositionReader::open(delta_positions_data).unwrap();
-            let mut minibuf = [0u32; 1];
-            for (offset, &delta_position) in delta_positions.iter().enumerate() {
-                position_reader.read(offset as u64, &mut minibuf[..]);
-                assert_eq!(delta_position, minibuf[0]);
-            }
-        }
+        #[test] fn test_position_delta(delta_positions in gen_delta_positions()) { let
+        delta_positions_data = create_positions_data(& delta_positions).unwrap(); let mut
+        position_reader = PositionReader::open(delta_positions_data).unwrap(); let mut
+        minibuf = [0u32; 1]; for (offset, & delta_position) in delta_positions.iter()
+        .enumerate() { position_reader.read(offset as u64, & mut minibuf[..]);
+        assert_eq!(delta_position, minibuf[0]); } }
     }
-
     #[test]
     fn test_position_read() -> crate::Result<()> {
         let position_deltas: Vec<u32> = (0..1000).collect();
@@ -96,7 +82,6 @@ pub(crate) mod tests {
         }
         Ok(())
     }
-
     #[test]
     fn test_empty_position() -> crate::Result<()> {
         let mut positions_buffer = vec![];
@@ -107,7 +92,6 @@ pub(crate) mod tests {
         assert!(PositionReader::open(position_delta).is_ok());
         Ok(())
     }
-
     #[test]
     fn test_multiple_write_positions() -> crate::Result<()> {
         let mut positions_buffer = vec![];
@@ -121,13 +105,9 @@ pub(crate) mod tests {
         let mut output_delta_pos_buffer = [0u32; 5];
         let mut position_reader = PositionReader::open(position_delta)?;
         position_reader.read(0, &mut output_delta_pos_buffer[..]);
-        assert_eq!(
-            &output_delta_pos_buffer[..],
-            &[1u32, 12u32, 4u32, 17u32, 443u32]
-        );
+        assert_eq!(& output_delta_pos_buffer[..], & [1u32, 12u32, 4u32, 17u32, 443u32]);
         Ok(())
     }
-
     #[test]
     fn test_position_read_with_offset() -> crate::Result<()> {
         let position_deltas: Vec<u32> = (0..1000).collect();
@@ -145,17 +125,14 @@ pub(crate) mod tests {
         }
         Ok(())
     }
-
     #[test]
     fn test_position_read_after_skip() -> crate::Result<()> {
         let position_deltas: Vec<u32> = (0..1_000).collect();
         let positions_data = create_positions_data(&position_deltas[..])?;
         assert_eq!(positions_data.len(), 1224);
-
         let mut position_reader = PositionReader::open(positions_data)?;
         let mut buf = [0u32; 7];
         let mut c = 0;
-
         let mut offset = 0;
         for _ in 0..100 {
             position_reader.read(offset, &mut buf);
@@ -168,7 +145,6 @@ pub(crate) mod tests {
         }
         Ok(())
     }
-
     #[test]
     fn test_position_reread_anchor_different_than_block() -> crate::Result<()> {
         let positions_delta: Vec<u32> = (0..2_000_000).collect();
@@ -186,7 +162,6 @@ pub(crate) mod tests {
         }
         Ok(())
     }
-
     #[test]
     fn test_position_requesting_passed_block() -> crate::Result<()> {
         let positions_delta: Vec<u32> = (0..512).collect();
@@ -200,11 +175,11 @@ pub(crate) mod tests {
         assert_eq!(buf[0], 9);
         Ok(())
     }
-
     #[test]
     fn test_position() -> crate::Result<()> {
         const CONST_VAL: u32 = 9u32;
-        let positions_delta: Vec<u32> = std::iter::repeat_n(CONST_VAL, 2_000_000).collect();
+        let positions_delta: Vec<u32> = std::iter::repeat_n(CONST_VAL, 2_000_000)
+            .collect();
         let positions_data = create_positions_data(&positions_delta[..])?;
         assert_eq!(positions_data.len(), 1_015_627);
         let mut position_reader = PositionReader::open(positions_data)?;
@@ -213,7 +188,6 @@ pub(crate) mod tests {
         assert_eq!(buf[0], CONST_VAL);
         Ok(())
     }
-
     #[test]
     fn test_position_advance() -> crate::Result<()> {
         let positions_delta: Vec<u32> = (0..2_000_000).collect();

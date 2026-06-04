@@ -1,9 +1,6 @@
 //! Postings module (also called inverted index)
-
 mod block_search;
-
 pub(crate) use self::block_search::branchless_binary_search;
-
 mod block_segment_postings;
 pub(crate) mod compression;
 mod indexing_context;
@@ -18,20 +15,19 @@ mod segment_postings;
 pub mod serializer;
 mod skip;
 mod term_info;
-
 pub(crate) use loaded_postings::LoadedPostings;
 pub(crate) use stacker::compute_table_memory_size;
-
 pub use self::block_segment_postings::BlockSegmentPostings;
 pub(crate) use self::indexing_context::IndexingContext;
 pub(crate) use self::per_field_postings_writer::PerFieldPostingsWriter;
 pub use self::postings::Postings;
-pub(crate) use self::postings_writer::{serialize_postings, IndexingPosition, PostingsWriter};
+pub(crate) use self::postings_writer::{
+    serialize_postings, IndexingPosition, PostingsWriter,
+};
 pub use self::segment_postings::SegmentPostings;
 pub use self::serializer::{FieldSerializer, InvertedIndexSerializer};
 pub(crate) use self::skip::{BlockInfo, SkipReader};
 pub use self::term_info::TermInfo;
-
 #[expect(clippy::enum_variant_names)]
 #[derive(Debug, PartialEq, Clone, Copy, Eq)]
 pub(crate) enum FreqReadingOption {
@@ -39,11 +35,9 @@ pub(crate) enum FreqReadingOption {
     SkipFreq,
     ReadFreq,
 }
-
 #[cfg(test)]
 pub(crate) mod tests {
     use std::mem;
-
     use super::{InvertedIndexSerializer, Postings};
     use crate::docset::{DocSet, TERMINATED};
     use crate::fieldnorm::FieldNormReader;
@@ -52,11 +46,11 @@ pub(crate) mod tests {
     use crate::indexer::SegmentWriter;
     use crate::query::Scorer;
     use crate::schema::{
-        Field, IndexRecordOption, Schema, Term, TextFieldIndexing, TextOptions, INDEXED, TEXT,
+        Field, IndexRecordOption, Schema, Term, TextFieldIndexing, TextOptions, INDEXED,
+        TEXT,
     };
     use crate::tokenizer::{SimpleTokenizer, MAX_TOKEN_LEN};
     use crate::{DocId, HasLen, IndexWriter, Score};
-
     #[test]
     pub fn test_position_write() -> crate::Result<()> {
         let mut schema_builder = Schema::builder();
@@ -65,7 +59,8 @@ pub(crate) mod tests {
         let index = Index::create_in_ram(schema);
         let mut segment = index.new_segment();
         let mut posting_serializer = InvertedIndexSerializer::open(&mut segment)?;
-        let mut field_serializer = posting_serializer.new_field(text_field, 120 * 4, None)?;
+        let mut field_serializer = posting_serializer
+            .new_field(text_field, 120 * 4, None)?;
         field_serializer.new_term("abc".as_bytes(), 12u32, true)?;
         for doc_id in 0u32..120u32 {
             let delta_positions = vec![1, 2, 3, 2];
@@ -78,7 +73,6 @@ pub(crate) mod tests {
         assert_eq!(read.len(), 207);
         Ok(())
     }
-
     #[test]
     pub fn test_skip_positions() -> crate::Result<()> {
         let mut schema_builder = Schema::builder();
@@ -93,7 +87,6 @@ pub(crate) mod tests {
         }
         index_writer.add_document(doc!(title => r#"abc be be be be abc"#))?;
         index_writer.commit()?;
-
         let searcher = index.reader()?.searcher();
         let inverted_index = searcher.segment_reader(0u32).inverted_index(title)?;
         let term = Term::from_field_text(title, "abc");
@@ -104,13 +97,13 @@ pub(crate) mod tests {
                 .unwrap();
             assert_eq!(postings.doc(), 0);
             postings.positions(&mut positions);
-            assert_eq!(&[0, 1, 2], &positions[..]);
+            assert_eq!(& [0, 1, 2], & positions[..]);
             postings.positions(&mut positions);
-            assert_eq!(&[0, 1, 2], &positions[..]);
+            assert_eq!(& [0, 1, 2], & positions[..]);
             assert_eq!(postings.advance(), 1);
             assert_eq!(postings.doc(), 1);
             postings.positions(&mut positions);
-            assert_eq!(&[0, 5], &positions[..]);
+            assert_eq!(& [0, 5], & positions[..]);
         }
         {
             let mut postings = inverted_index
@@ -119,7 +112,7 @@ pub(crate) mod tests {
             assert_eq!(postings.doc(), 0);
             assert_eq!(postings.advance(), 1);
             postings.positions(&mut positions);
-            assert_eq!(&[0, 5], &positions[..]);
+            assert_eq!(& [0, 5], & positions[..]);
         }
         {
             let mut postings = inverted_index
@@ -128,7 +121,7 @@ pub(crate) mod tests {
             assert_eq!(postings.seek(1), 1);
             assert_eq!(postings.doc(), 1);
             postings.positions(&mut positions);
-            assert_eq!(&[0, 5], &positions[..]);
+            assert_eq!(& [0, 5], & positions[..]);
         }
         {
             let mut postings = inverted_index
@@ -137,7 +130,7 @@ pub(crate) mod tests {
             assert_eq!(postings.seek(1002), 1002);
             assert_eq!(postings.doc(), 1002);
             postings.positions(&mut positions);
-            assert_eq!(&[0, 5], &positions[..]);
+            assert_eq!(& [0, 5], & positions[..]);
         }
         {
             let mut postings = inverted_index
@@ -147,30 +140,27 @@ pub(crate) mod tests {
             assert_eq!(postings.seek(1002), 1002);
             assert_eq!(postings.doc(), 1002);
             postings.positions(&mut positions);
-            assert_eq!(&[0, 5], &positions[..]);
+            assert_eq!(& [0, 5], & positions[..]);
         }
         Ok(())
     }
-
     #[test]
     pub fn test_index_max_length_token() -> crate::Result<()> {
         let mut schema_builder = Schema::builder();
-        let text_options = TextOptions::default().set_indexing_options(
-            TextFieldIndexing::default()
-                .set_index_option(IndexRecordOption::WithFreqsAndPositions)
-                .set_tokenizer("simple_no_truncation"),
-        );
+        let text_options = TextOptions::default()
+            .set_indexing_options(
+                TextFieldIndexing::default()
+                    .set_index_option(IndexRecordOption::WithFreqsAndPositions)
+                    .set_tokenizer("simple_no_truncation"),
+            );
         let text_field = schema_builder.add_text_field("text", text_options);
         let schema = schema_builder.build();
         let index = Index::create_in_ram(schema);
-        index
-            .tokenizers()
-            .register("simple_no_truncation", SimpleTokenizer::default());
+        index.tokenizers().register("simple_no_truncation", SimpleTokenizer::default());
         let reader = index.reader()?;
         let mut index_writer = index.writer_for_tests()?;
-
         let ok_token_text: String = "A".repeat(MAX_TOKEN_LEN);
-        index_writer.add_document(doc!(text_field=>ok_token_text.clone()))?;
+        index_writer.add_document(doc!(text_field => ok_token_text.clone()))?;
         index_writer.commit()?;
         reader.reload()?;
         let searcher = reader.searcher();
@@ -178,32 +168,28 @@ pub(crate) mod tests {
         let inverted_index = segment_reader.inverted_index(text_field)?;
         assert_eq!(inverted_index.terms().num_terms(), 1);
         let mut bytes = vec![];
-        assert!(inverted_index.terms().ord_to_term(0, &mut bytes)?);
-        assert_eq!(&bytes[..], ok_token_text.as_bytes());
-
+        assert!(inverted_index.terms().ord_to_term(0, & mut bytes) ?);
+        assert_eq!(& bytes[..], ok_token_text.as_bytes());
         Ok(())
     }
-
     #[test]
     pub fn test_drop_token_that_are_too_long() -> crate::Result<()> {
         let mut schema_builder = Schema::builder();
-        let text_options = TextOptions::default().set_indexing_options(
-            TextFieldIndexing::default()
-                .set_index_option(IndexRecordOption::WithFreqsAndPositions)
-                .set_tokenizer("simple_no_truncation"),
-        );
+        let text_options = TextOptions::default()
+            .set_indexing_options(
+                TextFieldIndexing::default()
+                    .set_index_option(IndexRecordOption::WithFreqsAndPositions)
+                    .set_tokenizer("simple_no_truncation"),
+            );
         let text_field = schema_builder.add_text_field("text", text_options);
         let schema = schema_builder.build();
         let index = Index::create_in_ram(schema);
-        index
-            .tokenizers()
-            .register("simple_no_truncation", SimpleTokenizer::default());
+        index.tokenizers().register("simple_no_truncation", SimpleTokenizer::default());
         let reader = index.reader()?;
         let mut index_writer = index.writer_for_tests()?;
-
         let mut exceeding_token_text: String = "A".repeat(MAX_TOKEN_LEN + 1);
         exceeding_token_text.push_str(" hello");
-        index_writer.add_document(doc!(text_field=>exceeding_token_text))?;
+        index_writer.add_document(doc!(text_field => exceeding_token_text))?;
         index_writer.commit()?;
         reader.reload()?;
         let searcher = reader.searcher();
@@ -211,12 +197,10 @@ pub(crate) mod tests {
         let inverted_index = segment_reader.inverted_index(text_field)?;
         assert_eq!(inverted_index.terms().num_terms(), 1);
         let mut bytes = vec![];
-        assert!(inverted_index.terms().ord_to_term(0, &mut bytes)?);
-        assert_eq!(&bytes, b"hello");
-
+        assert!(inverted_index.terms().ord_to_term(0, & mut bytes) ?);
+        assert_eq!(& bytes, b"hello");
         Ok(())
     }
-
     #[test]
     pub fn test_position_and_fieldnorm1() -> crate::Result<()> {
         let mut positions = Vec::new();
@@ -225,17 +209,17 @@ pub(crate) mod tests {
         let schema = schema_builder.build();
         let index = Index::create_in_ram(schema);
         let segment = index.new_segment();
-
         {
-            let mut segment_writer =
-                SegmentWriter::for_segment(15_000_000, segment.clone()).unwrap();
+            let mut segment_writer = SegmentWriter::for_segment(
+                    15_000_000,
+                    segment.clone(),
+                )
+                .unwrap();
             {
-                // checking that position works if the field has two values
                 let op = AddOperation {
                     opstamp: 0u64,
                     document: doc!(
-                       text_field => "a b a c a d a a.",
-                       text_field => "d d d d a"
+                        text_field => "a b a c a d a a.", text_field => "d d d d a"
                     ),
                 };
                 segment_writer.add_document(op)?;
@@ -273,10 +257,10 @@ pub(crate) mod tests {
             }
             {
                 let term_a = Term::from_field_text(text_field, "abcdef");
-                assert!(segment_reader
-                    .inverted_index(term_a.field())?
-                    .read_postings(&term_a, IndexRecordOption::WithFreqsAndPositions)?
-                    .is_none());
+                assert!(
+                    segment_reader.inverted_index(term_a.field()) ? .read_postings(&
+                    term_a, IndexRecordOption::WithFreqsAndPositions) ? .is_none()
+                );
             }
             {
                 let term_a = Term::from_field_text(text_field, "a");
@@ -288,7 +272,7 @@ pub(crate) mod tests {
                 assert_eq!(postings_a.doc(), 0);
                 assert_eq!(postings_a.term_freq(), 6);
                 postings_a.positions(&mut positions);
-                assert_eq!(&positions[..], [0, 2, 4, 6, 7, 13]);
+                assert_eq!(& positions[..], [0, 2, 4, 6, 7, 13]);
                 assert_eq!(postings_a.advance(), 1u32);
                 assert_eq!(postings_a.doc(), 1u32);
                 assert_eq!(postings_a.term_freq(), 1);
@@ -296,7 +280,7 @@ pub(crate) mod tests {
                     assert_eq!(postings_a.advance(), i);
                     assert_eq!(postings_a.term_freq(), 1);
                     postings_a.positions(&mut positions);
-                    assert_eq!(&positions[..], [i]);
+                    assert_eq!(& positions[..], [i]);
                     assert_eq!(postings_a.doc(), i);
                 }
                 assert_eq!(postings_a.advance(), TERMINATED);
@@ -323,7 +307,6 @@ pub(crate) mod tests {
         }
         Ok(())
     }
-
     #[test]
     pub fn test_position_and_fieldnorm2() -> crate::Result<()> {
         let mut positions: Vec<u32> = Vec::new();
@@ -346,18 +329,15 @@ pub(crate) mod tests {
             .unwrap();
         assert_eq!(postings.doc(), 1u32);
         postings.positions(&mut positions);
-        assert_eq!(&positions[..], &[1u32, 4]);
+        assert_eq!(& positions[..], & [1u32, 4]);
         Ok(())
     }
-
     #[test]
     fn test_skip_next() -> crate::Result<()> {
         let term_0 = Term::from_field_u64(Field::from_field_id(0), 0);
         let term_1 = Term::from_field_u64(Field::from_field_id(0), 1);
         let term_2 = Term::from_field_u64(Field::from_field_id(0), 2);
-
         let num_docs = 300u32;
-
         let index = {
             let mut schema_builder = Schema::builder();
             let value_field = schema_builder.add_u64_field("value", INDEXED);
@@ -375,8 +355,6 @@ pub(crate) mod tests {
         };
         let searcher = index.reader()?.searcher();
         let segment_reader = searcher.segment_reader(0);
-
-        // check that the basic usage works
         for i in 0..num_docs - 1 {
             for j in i + 1..num_docs {
                 let mut segment_postings = segment_reader
@@ -385,55 +363,40 @@ pub(crate) mod tests {
                     .unwrap();
                 assert_eq!(segment_postings.seek(i), i);
                 assert_eq!(segment_postings.doc(), i);
-
                 assert_eq!(segment_postings.seek(j), j);
                 assert_eq!(segment_postings.doc(), j);
             }
         }
-
         {
             let mut segment_postings = segment_reader
                 .inverted_index(term_2.field())?
                 .read_postings(&term_2, IndexRecordOption::Basic)?
                 .unwrap();
-
-            // check that `skip_next` advances the iterator
             assert_eq!(segment_postings.doc(), 0);
-
             assert_eq!(segment_postings.seek(1), 1);
             assert_eq!(segment_postings.doc(), 1);
-
             assert_eq!(segment_postings.seek(1), 1);
             assert_eq!(segment_postings.doc(), 1);
-
-            // check that going beyond the end is handled
             assert_eq!(segment_postings.seek(num_docs), TERMINATED);
         }
-
-        // check that filtering works
         {
             let mut segment_postings = segment_reader
                 .inverted_index(term_0.field())?
                 .read_postings(&term_0, IndexRecordOption::Basic)?
                 .unwrap();
-
             for i in 0..num_docs / 2 {
                 assert_eq!(segment_postings.seek(i * 2), i * 2);
                 assert_eq!(segment_postings.doc(), i * 2);
             }
-
             let mut segment_postings = segment_reader
                 .inverted_index(term_0.field())?
                 .read_postings(&term_0, IndexRecordOption::Basic)?
                 .unwrap();
-
             for i in 0..num_docs / 2 - 1 {
                 assert!(segment_postings.seek(i * 2 + 1) > i * 2);
                 assert_eq!(segment_postings.doc(), (i + 1) * 2);
             }
         }
-
-        // delete some of the documents
         {
             let mut index_writer: IndexWriter = index.writer_for_tests()?;
             index_writer.delete_term(term_0);
@@ -442,29 +405,23 @@ pub(crate) mod tests {
         let searcher = index.reader()?.searcher();
         assert_eq!(searcher.segment_readers().len(), 1);
         let segment_reader = searcher.segment_reader(0);
-
-        // make sure seeking still works
         for i in 0..num_docs {
             let mut segment_postings = segment_reader
                 .inverted_index(term_2.field())?
                 .read_postings(&term_2, IndexRecordOption::Basic)?
                 .unwrap();
-
             assert_eq!(segment_postings.seek(i), i);
             assert_eq!(segment_postings.doc(), i);
             if i % 2 == 0 {
                 assert!(segment_reader.is_deleted(i));
             }
         }
-
-        // now try with a longer sequence
         {
             let mut segment_postings = segment_reader
                 .inverted_index(term_2.field())?
                 .read_postings(&term_2, IndexRecordOption::Basic)?
                 .unwrap();
-
-            let mut last = 2; // start from 5 to avoid seeking to 3 twice
+            let mut last = 2;
             let mut cur = 3;
             loop {
                 let seek = segment_postings.seek(cur);
@@ -483,16 +440,12 @@ pub(crate) mod tests {
             }
             assert_eq!(cur, 377);
         }
-
-        // delete everything else
         {
             let mut index_writer: IndexWriter = index.writer_for_tests()?;
             index_writer.delete_term(term_1);
             assert!(index_writer.commit().is_ok());
         }
         let searcher = index.reader()?.searcher();
-
-        // finally, check that it's empty
         {
             let searchable_segment_ids = index.searchable_segment_ids()?;
             assert!(searchable_segment_ids.is_empty());
@@ -500,40 +453,33 @@ pub(crate) mod tests {
         }
         Ok(())
     }
-
     /// Wraps a given docset, and forward all call but the
     /// `.skip_next(...)`. This is useful to test that a specialized
     /// implementation of `.skip_next(...)` is consistent
     /// with the default implementation.
     pub(crate) struct UnoptimizedDocSet<TDocSet: DocSet>(TDocSet);
-
     impl<TDocSet: DocSet> UnoptimizedDocSet<TDocSet> {
         pub fn wrap(docset: TDocSet) -> UnoptimizedDocSet<TDocSet> {
             UnoptimizedDocSet(docset)
         }
     }
-
     impl<TDocSet: DocSet> DocSet for UnoptimizedDocSet<TDocSet> {
         fn advance(&mut self) -> DocId {
             self.0.advance()
         }
-
         fn doc(&self) -> DocId {
             self.0.doc()
         }
-
         fn size_hint(&self) -> u32 {
             self.0.size_hint()
         }
     }
-
     impl<TScorer: Scorer> Scorer for UnoptimizedDocSet<TScorer> {
         #[inline]
         fn score(&mut self) -> Score {
             self.0.score()
         }
     }
-
     pub fn test_skip_against_unoptimized<F: Fn() -> Box<dyn DocSet>>(
         postings_factory: F,
         targets: Vec<u32>,
@@ -547,8 +493,7 @@ pub(crate) mod tests {
             let skip_result_opt = postings_opt.seek(target);
             let skip_result_unopt = postings_unopt.seek(target);
             assert_eq!(
-                skip_result_unopt, skip_result_opt,
-                "Failed while skipping to {target}"
+                skip_result_unopt, skip_result_opt, "Failed while skipping to {target}"
             );
             assert!(skip_result_opt >= target);
             assert_eq!(skip_result_opt, postings_opt.doc());
@@ -562,19 +507,16 @@ pub(crate) mod tests {
         }
     }
 }
-
 #[cfg(all(test, feature = "unstable"))]
 mod bench {
     use once_cell::sync::Lazy;
     use rand::rngs::StdRng;
     use rand::{Rng, SeedableRng};
     use test::{self, Bencher};
-
     use crate::docset::TERMINATED;
     use crate::query::Intersection;
     use crate::schema::{Field, IndexRecordOption, Schema, TantivyDocument, Term, STRING};
     use crate::{tests, DocSet, Index, IndexWriter};
-
     pub static TERM_A: Lazy<Term> = Lazy::new(|| {
         let field = Field::from_field_id(0);
         Term::from_field_text(field, "a")
@@ -591,14 +533,11 @@ mod bench {
         let field = Field::from_field_id(0);
         Term::from_field_text(field, "d")
     });
-
     pub static INDEX: Lazy<Index> = Lazy::new(|| {
         let mut schema_builder = Schema::builder();
         let text_field = schema_builder.add_text_field("text", STRING);
         let schema = schema_builder.build();
-
         let mut rng: StdRng = StdRng::from_seed([1u8; 32]);
-
         let index = Index::create_in_ram(schema);
         let posting_list_size = 1_000_000;
         {
@@ -621,13 +560,11 @@ mod bench {
         }
         index
     });
-
     #[bench]
     fn bench_segment_postings(b: &mut Bencher) {
         let reader = INDEX.reader().unwrap();
         let searcher = reader.searcher();
         let segment_reader = searcher.segment_reader(0);
-
         b.iter(|| {
             let mut segment_postings = segment_reader
                 .inverted_index(TERM_A.field())
@@ -638,7 +575,6 @@ mod bench {
             while segment_postings.advance() != TERMINATED {}
         });
     }
-
     #[bench]
     fn bench_segment_intersection(b: &mut Bencher) {
         let reader = INDEX.reader().unwrap();
@@ -671,9 +607,7 @@ mod bench {
                 .unwrap();
             let mut intersection = Intersection::new(
                 vec![
-                    segment_postings_a,
-                    segment_postings_b,
-                    segment_postings_c,
+                    segment_postings_a, segment_postings_b, segment_postings_c,
                     segment_postings_d,
                 ],
                 reader.searcher().num_docs() as u32,
@@ -681,20 +615,17 @@ mod bench {
             while intersection.advance() != TERMINATED {}
         });
     }
-
     fn bench_skip_next(p: f64, b: &mut Bencher) {
         let reader = INDEX.reader().unwrap();
         let searcher = reader.searcher();
         let segment_reader = searcher.segment_reader(0);
         let docs = tests::sample(segment_reader.num_docs(), p);
-
         let mut segment_postings = segment_reader
             .inverted_index(TERM_A.field())
             .unwrap()
             .read_postings(&TERM_A, IndexRecordOption::Basic)
             .unwrap()
             .unwrap();
-
         let mut existing_docs = Vec::new();
         for doc in &docs {
             if *doc >= segment_postings.doc() {
@@ -704,7 +635,6 @@ mod bench {
                 }
             }
         }
-
         b.iter(|| {
             let mut segment_postings = segment_reader
                 .inverted_index(TERM_A.field())
@@ -719,27 +649,22 @@ mod bench {
             }
         });
     }
-
     #[bench]
     fn bench_skip_next_p01(b: &mut Bencher) {
         bench_skip_next(0.001, b);
     }
-
     #[bench]
     fn bench_skip_next_p1(b: &mut Bencher) {
         bench_skip_next(0.01, b);
     }
-
     #[bench]
     fn bench_skip_next_p10(b: &mut Bencher) {
         bench_skip_next(0.1, b);
     }
-
     #[bench]
     fn bench_skip_next_p90(b: &mut Bencher) {
         bench_skip_next(0.9, b);
     }
-
     #[bench]
     fn bench_iterate_segment_postings(b: &mut Bencher) {
         let reader = INDEX.reader().unwrap();

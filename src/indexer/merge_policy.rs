@@ -1,12 +1,9 @@
 use std::fmt::Debug;
 use std::marker;
-
 use crate::index::{SegmentId, SegmentMeta};
-
 /// Set of segment suggested for a merge.
 #[derive(Debug, Clone)]
 pub struct MergeCandidate(pub Vec<SegmentId>);
-
 /// The `MergePolicy` defines which segments should be merged.
 ///
 /// Every time the list of segments changes, the segment updater
@@ -18,37 +15,36 @@ pub trait MergePolicy: marker::Send + marker::Sync + Debug {
     /// other segment updates, so all implementations should happen rapidly.
     fn compute_merge_candidates(&self, segments: &[SegmentMeta]) -> Vec<MergeCandidate>;
 }
-
 /// Never merge segments.
 #[derive(Debug, Clone)]
 pub struct NoMergePolicy;
-
 impl Default for NoMergePolicy {
     fn default() -> NoMergePolicy {
-        NoMergePolicy
+        panic!("STUB: not implemented");
     }
 }
-
 impl MergePolicy for NoMergePolicy {
-    fn compute_merge_candidates(&self, _segments: &[SegmentMeta]) -> Vec<MergeCandidate> {
-        Vec::new()
+    fn compute_merge_candidates(
+        &self,
+        _segments: &[SegmentMeta],
+    ) -> Vec<MergeCandidate> {
+        panic!("STUB: not implemented");
     }
 }
-
 #[cfg(test)]
 pub(crate) mod tests {
-
     use super::*;
-
     /// `MergePolicy` useful for test purposes.
     ///
     /// Every time there is more than one segment,
     /// it will suggest to merge them.
     #[derive(Debug, Clone)]
     pub struct MergeWheneverPossible;
-
     impl MergePolicy for MergeWheneverPossible {
-        fn compute_merge_candidates(&self, segment_metas: &[SegmentMeta]) -> Vec<MergeCandidate> {
+        fn compute_merge_candidates(
+            &self,
+            segment_metas: &[SegmentMeta],
+        ) -> Vec<MergeCandidate> {
             let segment_ids = segment_metas
                 .iter()
                 .map(|segment_meta| segment_meta.id())

@@ -9,7 +9,6 @@
     clippy::needless_range_loop,
     clippy::bool_assert_comparison
 )]
-
 //! # `tantivy`
 //!
 //! Tantivy is a search engine library.
@@ -153,42 +152,31 @@
 extern crate serde_json;
 #[macro_use]
 extern crate log;
-
 #[macro_use]
 extern crate thiserror;
-
 #[cfg(all(test, feature = "unstable"))]
 extern crate test;
-
 #[cfg(feature = "mmap")]
 #[cfg(test)]
 mod functional_test;
-
 #[macro_use]
 mod macros;
 mod future_result;
-
-// Re-exports
 pub use columnar;
 pub use common::{ByteCount, DateTime};
 pub use query_grammar;
 pub use time;
-
 pub use crate::error::TantivyError;
 pub use crate::future_result::FutureResult;
-
 /// Tantivy result.
 ///
 /// Within tantivy, please avoid importing `Result` using `use crate::Result`
 /// and instead, refer to this as `crate::Result<T>`.
 pub type Result<T> = std::result::Result<T, TantivyError>;
-
 mod core;
 pub mod indexer;
-
 pub mod error;
 pub mod tokenizer;
-
 pub mod aggregation;
 pub mod collector;
 pub mod directory;
@@ -197,31 +185,24 @@ pub mod fieldnorm;
 pub mod index;
 pub mod positions;
 pub mod postings;
-
 /// Module containing the different query implementations.
 pub mod query;
 pub mod schema;
 pub mod space_usage;
 pub mod store;
 pub mod termdict;
-
 mod docset;
 mod reader;
-
 #[cfg(test)]
 #[cfg(feature = "mmap")]
 mod compat_tests;
-
 pub use self::reader::{IndexReader, IndexReaderBuilder, ReloadPolicy, Warmer};
 pub mod snippet;
-
 use std::fmt;
-
 pub use census::{Inventory, TrackedObject};
 pub use common::{f64_to_u64, i64_to_u64, u64_to_f64, u64_to_i64, HasLen};
 use once_cell::sync::Lazy;
 use serde::{Deserialize, Serialize};
-
 pub use self::docset::{DocSet, COLLECT_BLOCK_BUFFER_LEN, TERMINATED};
 pub use crate::core::{json_utils, Executor, Searcher, SearcherGeneration};
 pub use crate::directory::Directory;
@@ -231,12 +212,10 @@ pub use crate::index::{
 };
 pub use crate::indexer::{IndexWriter, SingleSegmentIndexWriter};
 pub use crate::schema::{Document, TantivyDocument, Term};
-
 /// Index format version.
 pub const INDEX_FORMAT_VERSION: u32 = 7;
 /// Oldest index format version this tantivy version can read.
 pub const INDEX_FORMAT_OLDEST_SUPPORTED_VERSION: u32 = 4;
-
 /// Structure version for the index.
 #[derive(Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Version {
@@ -245,58 +224,45 @@ pub struct Version {
     patch: u32,
     index_format_version: u32,
 }
-
 impl fmt::Debug for Version {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        fmt::Display::fmt(self, f)
+        panic!("STUB: not implemented");
     }
 }
-
 static VERSION: Lazy<Version> = Lazy::new(|| Version {
     major: env!("CARGO_PKG_VERSION_MAJOR").parse().unwrap(),
     minor: env!("CARGO_PKG_VERSION_MINOR").parse().unwrap(),
     patch: env!("CARGO_PKG_VERSION_PATCH").parse().unwrap(),
     index_format_version: INDEX_FORMAT_VERSION,
 });
-
 impl fmt::Display for Version {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        write!(
-            f,
-            "tantivy v{}.{}.{}, index_format v{}",
-            self.major, self.minor, self.patch, self.index_format_version
-        )
+        panic!("STUB: not implemented");
     }
 }
-
 static VERSION_STRING: Lazy<String> = Lazy::new(|| VERSION.to_string());
-
 /// Expose the current version of tantivy as found in Cargo.toml during compilation.
 /// eg. "0.11.0" as well as the compression scheme used in the docstore.
 pub fn version() -> &'static Version {
-    &VERSION
+    panic!("STUB: not implemented");
 }
-
 /// Exposes the complete version of tantivy as found in Cargo.toml during compilation as a string.
 /// eg. "tantivy v0.11.0, index_format v1, store_compression: lz4".
 pub fn version_string() -> &'static str {
-    VERSION_STRING.as_str()
+    panic!("STUB: not implemented");
 }
-
 /// Defines tantivy's merging strategy
 pub mod merge_policy {
     pub use crate::indexer::{
         DefaultMergePolicy, LogMergePolicy, MergeCandidate, MergePolicy, NoMergePolicy,
     };
 }
-
 /// A `u32` identifying a document within a segment.
 /// Documents have their `DocId` assigned incrementally,
 /// as they are added in the segment.
 ///
 /// At most, a segment can contain 2^31 documents.
 pub type DocId = u32;
-
 /// A u64 assigned to every operation incrementally
 ///
 /// All operations modifying the index receives an monotonic Opstamp.
@@ -306,26 +272,19 @@ pub type DocId = u32;
 /// with an opstamp `<= 32_423`. A delete operation with opstamp n will no affect a document added
 /// with opstamp `n+1`.
 pub type Opstamp = u64;
-
 /// A Score that represents the relevance of the document to the query
 ///
 /// This is modelled internally as a `f32`. The larger the number, the more relevant
 /// the document to the search query.
 pub type Score = f32;
-
 /// A `SegmentOrdinal` identifies a segment, within a `Searcher` or `Merger`.
 pub type SegmentOrdinal = u32;
-
 impl DocAddress {
     /// Creates a new DocAddress from the segment/docId pair.
     pub fn new(segment_ord: SegmentOrdinal, doc_id: DocId) -> DocAddress {
-        DocAddress {
-            segment_ord,
-            doc_id,
-        }
+        panic!("STUB: not implemented");
     }
 }
-
 /// `DocAddress` contains all the necessary information
 /// to identify a document given a `Searcher` object.
 ///
@@ -334,7 +293,18 @@ impl DocAddress {
 ///
 /// The id used for the segment is actually an ordinal
 /// in the list of `Segment`s held by a `Searcher`.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+#[derive(
+    Debug,
+    Clone,
+    Copy,
+    PartialEq,
+    Eq,
+    PartialOrd,
+    Ord,
+    Hash,
+    Serialize,
+    Deserialize
+)]
 pub struct DocAddress {
     /// The segment ordinal id that identifies the segment
     /// hosting the document in the `Searcher` it is called from.
@@ -342,48 +312,31 @@ pub struct DocAddress {
     /// The segment-local `DocId`.
     pub doc_id: DocId,
 }
-
 #[macro_export]
 /// Enable fail_point if feature is enabled.
 macro_rules! fail_point {
-    ($name:expr) => {{
-        #[cfg(feature = "failpoints")]
-        {
-            fail::eval($name, |_| {
-                panic!("Return is not supported for the fail point \"{}\"", $name);
-            });
-        }
-    }};
-    ($name:expr, $e:expr) => {{
-        #[cfg(feature = "failpoints")]
-        {
-            if let Some(res) = fail::eval($name, $e) {
-                return res;
-            }
-        }
-    }};
-    ($name:expr, $cond:expr, $e:expr) => {{
-        #[cfg(feature = "failpoints")]
-        {
-            if $cond {
-                fail::fail_point!($name, $e);
-            }
-        }
-    }};
+    ($name:expr) => {
+        { #[cfg(feature = "failpoints")] { fail::eval($name, | _ | {
+        panic!("Return is not supported for the fail point \"{}\"", $name); }); } }
+    };
+    ($name:expr, $e:expr) => {
+        { #[cfg(feature = "failpoints")] { if let Some(res) = fail::eval($name, $e) {
+        return res; } } }
+    };
+    ($name:expr, $cond:expr, $e:expr) => {
+        { #[cfg(feature = "failpoints")] { if $cond { fail::fail_point!($name, $e); } } }
+    };
 }
-
 /// Common test utilities.
 #[cfg(test)]
 pub mod tests {
     use std::collections::BTreeMap;
-
     use common::{BinarySerializable, FixedSize};
     use query_grammar::{UserInputAst, UserInputLeaf, UserInputLiteral};
     use rand::distr::{Bernoulli, Uniform};
     use rand::rngs::StdRng;
     use rand::{Rng, SeedableRng};
     use time::OffsetDateTime;
-
     use crate::collector::tests::TEST_COLLECTOR_WITH_SCORE;
     use crate::docset::{DocSet, TERMINATED};
     use crate::index::SegmentReader;
@@ -392,40 +345,29 @@ pub mod tests {
     use crate::query::{BooleanQuery, QueryParser};
     use crate::schema::*;
     use crate::{DateTime, DocAddress, Index, IndexWriter, ReloadPolicy};
-
     /// Asserts that the serialized value is the value in the trait.
     pub fn fixed_size_test<O: BinarySerializable + FixedSize + Default>() {
         let mut buffer = Vec::new();
         O::default().serialize(&mut buffer).unwrap();
         assert_eq!(buffer.len(), O::SIZE_IN_BYTES);
     }
-
     /// Checks if left and right are close one to each other.
     /// Panics if the two values are more than 0.5% apart.
     #[macro_export]
     macro_rules! assert_nearly_equals {
-        ($left:expr, $right:expr) => {{
-            assert_nearly_equals!($left, $right, 0.0005);
-        }};
-        ($left:expr, $right:expr, $epsilon:expr) => {{
-            match (&$left, &$right, &$epsilon) {
-                (left_val, right_val, epsilon_val) => {
-                    let diff = (left_val - right_val).abs();
-
-                    if diff > *epsilon_val {
-                        panic!(
-                            r#"assertion failed: `abs(left-right)>epsilon`
+        ($left:expr, $right:expr) => {
+            { assert_nearly_equals!($left, $right, 0.0005); }
+        };
+        ($left:expr, $right:expr, $epsilon:expr) => {
+            { match (&$left, &$right, &$epsilon) { (left_val, right_val, epsilon_val) =>
+            { let diff = (left_val - right_val).abs(); if diff > * epsilon_val {
+            panic!(r#"assertion failed: `abs(left-right)>epsilon`
     left: `{:?}`,
     right: `{:?}`,
     epsilon: `{:?}`"#,
-                            &*left_val, &*right_val, &*epsilon_val
-                        )
-                    }
-                }
-            }
-        }};
+            &* left_val, &* right_val, &* epsilon_val) } } } }
+        };
     }
-
     /// Generates random numbers
     pub fn generate_nonunique_unsorted(max_value: u32, n_elems: usize) -> Vec<u32> {
         let seed: [u8; 32] = [1; 32];
@@ -434,7 +376,6 @@ pub mod tests {
             .take(n_elems)
             .collect::<Vec<u32>>()
     }
-
     /// Sample `n` elements with Bernoulli distribution.
     pub fn sample_with_seed(n: u32, ratio: f64, seed_val: u8) -> Vec<u32> {
         StdRng::from_seed([seed_val; 32])
@@ -444,23 +385,20 @@ pub mod tests {
             .filter_map(|(val, keep)| if keep { Some(val as u32) } else { None })
             .collect()
     }
-
     /// Sample `n` elements with Bernoulli distribution.
     pub fn sample(n: u32, ratio: f64) -> Vec<u32> {
         sample_with_seed(n, ratio, 4)
     }
-
     #[test]
     fn test_version_string() {
         use regex::Regex;
         let regex_ptn = Regex::new(
-            "tantivy v[0-9]{1,3}\\.[0-9]{1,3}\\.[0-9]{1,3}\\.{0,10}, index_format v[0-9]{1,5}",
-        )
-        .unwrap();
+                "tantivy v[0-9]{1,3}\\.[0-9]{1,3}\\.[0-9]{1,3}\\.{0,10}, index_format v[0-9]{1,5}",
+            )
+            .unwrap();
         let version = super::version().to_string();
-        assert!(regex_ptn.find(&version).is_some());
+        assert!(regex_ptn.find(& version).is_some());
     }
-
     #[test]
     #[cfg(feature = "mmap")]
     fn test_indexing() -> crate::Result<()> {
@@ -468,50 +406,47 @@ pub mod tests {
         let text_field = schema_builder.add_text_field("text", TEXT);
         let schema = schema_builder.build();
         let index = Index::create_from_tempdir(schema)?;
-        // writing the segment
         let mut index_writer: IndexWriter = index.writer_for_tests()?;
         {
-            let doc = doc!(text_field=>"af b");
+            let doc = doc!(text_field => "af b");
             index_writer.add_document(doc)?;
         }
         {
-            let doc = doc!(text_field=>"a b c");
+            let doc = doc!(text_field => "a b c");
             index_writer.add_document(doc)?;
         }
         {
-            let doc = doc!(text_field=>"a b c d");
+            let doc = doc!(text_field => "a b c d");
             index_writer.add_document(doc)?;
         }
         index_writer.commit()?;
         Ok(())
     }
-
     #[test]
     fn test_docfreq1() -> crate::Result<()> {
         let mut schema_builder = Schema::builder();
         let text_field = schema_builder.add_text_field("text", TEXT);
         let index = Index::create_in_ram(schema_builder.build());
         let mut index_writer: IndexWriter = index.writer_for_tests()?;
-        index_writer.add_document(doc!(text_field=>"a b c"))?;
+        index_writer.add_document(doc!(text_field => "a b c"))?;
         index_writer.commit()?;
-        index_writer.add_document(doc!(text_field=>"a"))?;
-        index_writer.add_document(doc!(text_field=>"a a"))?;
+        index_writer.add_document(doc!(text_field => "a"))?;
+        index_writer.add_document(doc!(text_field => "a a"))?;
         index_writer.commit()?;
-        index_writer.add_document(doc!(text_field=>"c"))?;
+        index_writer.add_document(doc!(text_field => "c"))?;
         index_writer.commit()?;
         let reader = index.reader()?;
         let searcher = reader.searcher();
         let term_a = Term::from_field_text(text_field, "a");
-        assert_eq!(searcher.doc_freq(&term_a)?, 3);
+        assert_eq!(searcher.doc_freq(& term_a) ?, 3);
         let term_b = Term::from_field_text(text_field, "b");
-        assert_eq!(searcher.doc_freq(&term_b)?, 1);
+        assert_eq!(searcher.doc_freq(& term_b) ?, 1);
         let term_c = Term::from_field_text(text_field, "c");
-        assert_eq!(searcher.doc_freq(&term_c)?, 2);
+        assert_eq!(searcher.doc_freq(& term_c) ?, 2);
         let term_d = Term::from_field_text(text_field, "d");
-        assert_eq!(searcher.doc_freq(&term_d)?, 0);
+        assert_eq!(searcher.doc_freq(& term_d) ?, 0);
         Ok(())
     }
-
     #[test]
     fn test_fieldnorm_no_docs_with_field() -> crate::Result<()> {
         let mut schema_builder = Schema::builder();
@@ -519,7 +454,7 @@ pub mod tests {
         let text_field = schema_builder.add_text_field("text", TEXT);
         let index = Index::create_in_ram(schema_builder.build());
         let mut index_writer: IndexWriter = index.writer_for_tests()?;
-        index_writer.add_document(doc!(text_field=>"a b c"))?;
+        index_writer.add_document(doc!(text_field => "a b c"))?;
         index_writer.commit()?;
         let index_reader = index.reader()?;
         let searcher = index_reader.searcher();
@@ -534,16 +469,15 @@ pub mod tests {
         }
         Ok(())
     }
-
     #[test]
     fn test_fieldnorm() -> crate::Result<()> {
         let mut schema_builder = Schema::builder();
         let text_field = schema_builder.add_text_field("text", TEXT);
         let index = Index::create_in_ram(schema_builder.build());
         let mut index_writer: IndexWriter = index.writer_for_tests()?;
-        index_writer.add_document(doc!(text_field=>"a b c"))?;
+        index_writer.add_document(doc!(text_field => "a b c"))?;
         index_writer.add_document(doc!())?;
-        index_writer.add_document(doc!(text_field=>"a b"))?;
+        index_writer.add_document(doc!(text_field => "a b"))?;
         index_writer.commit()?;
         let reader = index.reader()?;
         let searcher = reader.searcher();
@@ -554,7 +488,6 @@ pub mod tests {
         assert_eq!(fieldnorms_reader.fieldnorm(2), 2);
         Ok(())
     }
-
     fn advance_undeleted(docset: &mut dyn DocSet, reader: &SegmentReader) -> bool {
         let mut doc = docset.advance();
         while doc != TERMINATED {
@@ -565,7 +498,6 @@ pub mod tests {
         }
         false
     }
-
     #[test]
     fn test_delete_postings1() -> crate::Result<()> {
         let mut schema_builder = Schema::builder();
@@ -582,23 +514,15 @@ pub mod tests {
             .try_into()
             .unwrap();
         {
-            // writing the segment
             let mut index_writer: IndexWriter = index.writer_for_tests()?;
-            // 0
-            index_writer.add_document(doc!(text_field=>"a b"))?;
-            // 1
-            index_writer.add_document(doc!(text_field=>" a c"))?;
-            // 2
-            index_writer.add_document(doc!(text_field=>" b c"))?;
-            // 3
-            index_writer.add_document(doc!(text_field=>" b d"))?;
-
+            index_writer.add_document(doc!(text_field => "a b"))?;
+            index_writer.add_document(doc!(text_field => " a c"))?;
+            index_writer.add_document(doc!(text_field => " b c"))?;
+            index_writer.add_document(doc!(text_field => " b d"))?;
             index_writer.delete_term(Term::from_field_text(text_field, "c"));
             index_writer.delete_term(Term::from_field_text(text_field, "a"));
-            // 4
-            index_writer.add_document(doc!(text_field=>" b c"))?;
-            // 5
-            index_writer.add_document(doc!(text_field=>" a"))?;
+            index_writer.add_document(doc!(text_field => " b c"))?;
+            index_writer.add_document(doc!(text_field => " a"))?;
             index_writer.commit()?;
         }
         {
@@ -606,34 +530,32 @@ pub mod tests {
             let searcher = reader.searcher();
             let segment_reader = searcher.segment_reader(0);
             let inverted_index = segment_reader.inverted_index(text_field)?;
-            assert!(inverted_index
-                .read_postings(&term_abcd, IndexRecordOption::WithFreqsAndPositions)?
-                .is_none());
+            assert!(
+                inverted_index.read_postings(& term_abcd,
+                IndexRecordOption::WithFreqsAndPositions) ? .is_none()
+            );
             {
                 let mut postings = inverted_index
                     .read_postings(&term_a, IndexRecordOption::WithFreqsAndPositions)?
                     .unwrap();
-                assert!(advance_undeleted(&mut postings, segment_reader));
+                assert!(advance_undeleted(& mut postings, segment_reader));
                 assert_eq!(postings.doc(), 5);
-                assert!(!advance_undeleted(&mut postings, segment_reader));
+                assert!(! advance_undeleted(& mut postings, segment_reader));
             }
             {
                 let mut postings = inverted_index
                     .read_postings(&term_b, IndexRecordOption::WithFreqsAndPositions)?
                     .unwrap();
-                assert!(advance_undeleted(&mut postings, segment_reader));
+                assert!(advance_undeleted(& mut postings, segment_reader));
                 assert_eq!(postings.doc(), 3);
-                assert!(advance_undeleted(&mut postings, segment_reader));
+                assert!(advance_undeleted(& mut postings, segment_reader));
                 assert_eq!(postings.doc(), 4);
-                assert!(!advance_undeleted(&mut postings, segment_reader));
+                assert!(! advance_undeleted(& mut postings, segment_reader));
             }
         }
         {
-            // writing the segment
             let mut index_writer: IndexWriter = index.writer_for_tests()?;
-            // 0
-            index_writer.add_document(doc!(text_field=>"a b"))?;
-            // 1
+            index_writer.add_document(doc!(text_field => "a b"))?;
             index_writer.delete_term(Term::from_field_text(text_field, "c"));
             index_writer.rollback()?;
         }
@@ -642,33 +564,32 @@ pub mod tests {
             let searcher = reader.searcher();
             let seg_reader = searcher.segment_reader(0);
             let inverted_index = seg_reader.inverted_index(term_abcd.field())?;
-
-            assert!(inverted_index
-                .read_postings(&term_abcd, IndexRecordOption::WithFreqsAndPositions)?
-                .is_none());
+            assert!(
+                inverted_index.read_postings(& term_abcd,
+                IndexRecordOption::WithFreqsAndPositions) ? .is_none()
+            );
             {
                 let mut postings = inverted_index
                     .read_postings(&term_a, IndexRecordOption::WithFreqsAndPositions)?
                     .unwrap();
-                assert!(advance_undeleted(&mut postings, seg_reader));
+                assert!(advance_undeleted(& mut postings, seg_reader));
                 assert_eq!(postings.doc(), 5);
-                assert!(!advance_undeleted(&mut postings, seg_reader));
+                assert!(! advance_undeleted(& mut postings, seg_reader));
             }
             {
                 let mut postings = inverted_index
                     .read_postings(&term_b, IndexRecordOption::WithFreqsAndPositions)?
                     .unwrap();
-                assert!(advance_undeleted(&mut postings, seg_reader));
+                assert!(advance_undeleted(& mut postings, seg_reader));
                 assert_eq!(postings.doc(), 3);
-                assert!(advance_undeleted(&mut postings, seg_reader));
+                assert!(advance_undeleted(& mut postings, seg_reader));
                 assert_eq!(postings.doc(), 4);
-                assert!(!advance_undeleted(&mut postings, seg_reader));
+                assert!(! advance_undeleted(& mut postings, seg_reader));
             }
         }
         {
-            // writing the segment
             let mut index_writer: IndexWriter = index.writer_for_tests()?;
-            index_writer.add_document(doc!(text_field=>"a b"))?;
+            index_writer.add_document(doc!(text_field => "a b"))?;
             index_writer.delete_term(Term::from_field_text(text_field, "c"));
             index_writer.rollback()?;
             index_writer.delete_term(Term::from_field_text(text_field, "a"));
@@ -679,46 +600,45 @@ pub mod tests {
             let searcher = reader.searcher();
             let segment_reader = searcher.segment_reader(0);
             let inverted_index = segment_reader.inverted_index(term_abcd.field())?;
-            assert!(inverted_index
-                .read_postings(&term_abcd, IndexRecordOption::WithFreqsAndPositions)?
-                .is_none());
+            assert!(
+                inverted_index.read_postings(& term_abcd,
+                IndexRecordOption::WithFreqsAndPositions) ? .is_none()
+            );
             {
                 let mut postings = inverted_index
                     .read_postings(&term_a, IndexRecordOption::WithFreqsAndPositions)?
                     .unwrap();
-                assert!(!advance_undeleted(&mut postings, segment_reader));
+                assert!(! advance_undeleted(& mut postings, segment_reader));
             }
             {
                 let mut postings = inverted_index
                     .read_postings(&term_b, IndexRecordOption::WithFreqsAndPositions)?
                     .unwrap();
-                assert!(advance_undeleted(&mut postings, segment_reader));
+                assert!(advance_undeleted(& mut postings, segment_reader));
                 assert_eq!(postings.doc(), 3);
-                assert!(advance_undeleted(&mut postings, segment_reader));
+                assert!(advance_undeleted(& mut postings, segment_reader));
                 assert_eq!(postings.doc(), 4);
-                assert!(!advance_undeleted(&mut postings, segment_reader));
+                assert!(! advance_undeleted(& mut postings, segment_reader));
             }
             {
                 let mut postings = inverted_index
                     .read_postings(&term_c, IndexRecordOption::WithFreqsAndPositions)?
                     .unwrap();
-                assert!(advance_undeleted(&mut postings, segment_reader));
+                assert!(advance_undeleted(& mut postings, segment_reader));
                 assert_eq!(postings.doc(), 4);
-                assert!(!advance_undeleted(&mut postings, segment_reader));
+                assert!(! advance_undeleted(& mut postings, segment_reader));
             }
         }
         Ok(())
     }
-
     #[test]
     fn test_indexed_u64() -> crate::Result<()> {
         let mut schema_builder = Schema::builder();
         let field = schema_builder.add_u64_field("value", INDEXED);
         let schema = schema_builder.build();
-
         let index = Index::create_in_ram(schema);
         let mut index_writer: IndexWriter = index.writer_for_tests()?;
-        index_writer.add_document(doc!(field=>1u64))?;
+        index_writer.add_document(doc!(field => 1u64))?;
         index_writer.commit()?;
         let reader = index.reader()?;
         let searcher = reader.searcher();
@@ -732,13 +652,11 @@ pub mod tests {
         assert_eq!(postings.advance(), TERMINATED);
         Ok(())
     }
-
     #[test]
     fn test_indexed_i64() -> crate::Result<()> {
         let mut schema_builder = Schema::builder();
         let value_field = schema_builder.add_i64_field("value", INDEXED);
         let schema = schema_builder.build();
-
         let index = Index::create_in_ram(schema);
         let mut index_writer: IndexWriter = index.writer_for_tests()?;
         let negative_val = -1i64;
@@ -756,13 +674,11 @@ pub mod tests {
         assert_eq!(postings.advance(), TERMINATED);
         Ok(())
     }
-
     #[test]
     fn test_indexed_f64() -> crate::Result<()> {
         let mut schema_builder = Schema::builder();
         let value_field = schema_builder.add_f64_field("value", INDEXED);
         let schema = schema_builder.build();
-
         let index = Index::create_in_ram(schema);
         let mut index_writer: IndexWriter = index.writer_for_tests()?;
         let val = std::f64::consts::PI;
@@ -780,7 +696,6 @@ pub mod tests {
         assert_eq!(postings.advance(), TERMINATED);
         Ok(())
     }
-
     #[test]
     fn test_indexedfield_not_in_documents() -> crate::Result<()> {
         let mut schema_builder = Schema::builder();
@@ -789,7 +704,7 @@ pub mod tests {
         let schema = schema_builder.build();
         let index = Index::create_in_ram(schema);
         let mut index_writer: IndexWriter = index.writer_for_tests()?;
-        index_writer.add_document(doc!(text_field=>"a"))?;
+        index_writer.add_document(doc!(text_field => "a"))?;
         assert!(index_writer.commit().is_ok());
         let reader = index.reader()?;
         let searcher = reader.searcher();
@@ -798,7 +713,6 @@ pub mod tests {
         assert_eq!(inverted_index.terms().num_terms(), 0);
         Ok(())
     }
-
     #[test]
     fn test_delete_postings2() -> crate::Result<()> {
         let mut schema_builder = Schema::builder();
@@ -809,17 +723,15 @@ pub mod tests {
             .reader_builder()
             .reload_policy(ReloadPolicy::Manual)
             .try_into()?;
-
-        // writing the segment
         let mut index_writer: IndexWriter = index.writer_for_tests()?;
-        index_writer.add_document(doc!(text_field=>"63"))?;
-        index_writer.add_document(doc!(text_field=>"70"))?;
-        index_writer.add_document(doc!(text_field=>"34"))?;
-        index_writer.add_document(doc!(text_field=>"1"))?;
-        index_writer.add_document(doc!(text_field=>"38"))?;
-        index_writer.add_document(doc!(text_field=>"33"))?;
-        index_writer.add_document(doc!(text_field=>"40"))?;
-        index_writer.add_document(doc!(text_field=>"17"))?;
+        index_writer.add_document(doc!(text_field => "63"))?;
+        index_writer.add_document(doc!(text_field => "70"))?;
+        index_writer.add_document(doc!(text_field => "34"))?;
+        index_writer.add_document(doc!(text_field => "1"))?;
+        index_writer.add_document(doc!(text_field => "38"))?;
+        index_writer.add_document(doc!(text_field => "33"))?;
+        index_writer.add_document(doc!(text_field => "40"))?;
+        index_writer.add_document(doc!(text_field => "17"))?;
         index_writer.delete_term(Term::from_field_text(text_field, "38"));
         index_writer.delete_term(Term::from_field_text(text_field, "34"));
         index_writer.commit()?;
@@ -827,7 +739,6 @@ pub mod tests {
         assert_eq!(reader.searcher().num_docs(), 6);
         Ok(())
     }
-
     #[test]
     fn test_termfreq() -> crate::Result<()> {
         let mut schema_builder = Schema::builder();
@@ -835,9 +746,8 @@ pub mod tests {
         let schema = schema_builder.build();
         let index = Index::create_in_ram(schema);
         {
-            // writing the segment
             let mut index_writer: IndexWriter = index.writer_for_tests()?;
-            index_writer.add_document(doc!(text_field=>"af af af bc bc"))?;
+            index_writer.add_document(doc!(text_field => "af af af bc bc"))?;
             index_writer.commit()?;
         }
         {
@@ -846,9 +756,10 @@ pub mod tests {
             let reader = searcher.segment_reader(0);
             let inverted_index = reader.inverted_index(text_field)?;
             let term_abcd = Term::from_field_text(text_field, "abcd");
-            assert!(inverted_index
-                .read_postings(&term_abcd, IndexRecordOption::WithFreqsAndPositions)?
-                .is_none());
+            assert!(
+                inverted_index.read_postings(& term_abcd,
+                IndexRecordOption::WithFreqsAndPositions) ? .is_none()
+            );
             let term_af = Term::from_field_text(text_field, "af");
             let mut postings = inverted_index
                 .read_postings(&term_af, IndexRecordOption::WithFreqsAndPositions)?
@@ -859,7 +770,6 @@ pub mod tests {
         }
         Ok(())
     }
-
     #[test]
     fn test_searcher_1() -> crate::Result<()> {
         let mut schema_builder = Schema::builder();
@@ -867,13 +777,11 @@ pub mod tests {
         let schema = schema_builder.build();
         let index = Index::create_in_ram(schema);
         let reader = index.reader()?;
-        // writing the segment
         let mut index_writer: IndexWriter = index.writer_for_tests()?;
-        index_writer.add_document(doc!(text_field=>"af af af b"))?;
-        index_writer.add_document(doc!(text_field=>"a b c"))?;
-        index_writer.add_document(doc!(text_field=>"a b c d"))?;
+        index_writer.add_document(doc!(text_field => "af af af b"))?;
+        index_writer.add_document(doc!(text_field => "a b c"))?;
+        index_writer.add_document(doc!(text_field => "a b c d"))?;
         index_writer.commit()?;
-
         reader.reload()?;
         let searcher = reader.searcher();
         let get_doc_ids = |terms: Vec<Term>| {
@@ -883,43 +791,32 @@ pub mod tests {
                 .map(|topdocs| topdocs.docs().to_vec())
         };
         assert_eq!(
-            get_doc_ids(vec![Term::from_field_text(text_field, "a")])?,
+            get_doc_ids(vec![Term::from_field_text(text_field, "a")]) ?,
             vec![DocAddress::new(0, 1), DocAddress::new(0, 2)]
         );
         assert_eq!(
-            get_doc_ids(vec![Term::from_field_text(text_field, "af")])?,
+            get_doc_ids(vec![Term::from_field_text(text_field, "af")]) ?,
             vec![DocAddress::new(0, 0)]
         );
         assert_eq!(
-            get_doc_ids(vec![Term::from_field_text(text_field, "b")])?,
-            vec![
-                DocAddress::new(0, 0),
-                DocAddress::new(0, 1),
-                DocAddress::new(0, 2)
-            ]
+            get_doc_ids(vec![Term::from_field_text(text_field, "b")]) ?,
+            vec![DocAddress::new(0, 0), DocAddress::new(0, 1), DocAddress::new(0, 2)]
         );
         assert_eq!(
-            get_doc_ids(vec![Term::from_field_text(text_field, "c")])?,
+            get_doc_ids(vec![Term::from_field_text(text_field, "c")]) ?,
             vec![DocAddress::new(0, 1), DocAddress::new(0, 2)]
         );
         assert_eq!(
-            get_doc_ids(vec![Term::from_field_text(text_field, "d")])?,
+            get_doc_ids(vec![Term::from_field_text(text_field, "d")]) ?,
             vec![DocAddress::new(0, 2)]
         );
         assert_eq!(
-            get_doc_ids(vec![
-                Term::from_field_text(text_field, "b"),
-                Term::from_field_text(text_field, "a"),
-            ])?,
-            vec![
-                DocAddress::new(0, 0),
-                DocAddress::new(0, 1),
-                DocAddress::new(0, 2)
-            ]
+            get_doc_ids(vec![Term::from_field_text(text_field, "b"),
+            Term::from_field_text(text_field, "a"),]) ?, vec![DocAddress::new(0, 0),
+            DocAddress::new(0, 1), DocAddress::new(0, 2)]
         );
         Ok(())
     }
-
     #[test]
     fn test_searcher_2() -> crate::Result<()> {
         let mut schema_builder = Schema::builder();
@@ -931,36 +828,31 @@ pub mod tests {
             .reload_policy(ReloadPolicy::Manual)
             .try_into()?;
         assert_eq!(reader.searcher().num_docs(), 0u64);
-        // writing the segment
         let mut index_writer: IndexWriter = index.writer_for_tests()?;
-        index_writer.add_document(doc!(text_field=>"af b"))?;
-        index_writer.add_document(doc!(text_field=>"a b c"))?;
-        index_writer.add_document(doc!(text_field=>"a b c d"))?;
+        index_writer.add_document(doc!(text_field => "af b"))?;
+        index_writer.add_document(doc!(text_field => "a b c"))?;
+        index_writer.add_document(doc!(text_field => "a b c d"))?;
         index_writer.commit()?;
         reader.reload()?;
         assert_eq!(reader.searcher().num_docs(), 3u64);
         Ok(())
     }
-
     #[test]
     fn test_searcher_on_json_field_with_type_inference() {
-        // When indexing and searching a json value, we infer its type.
-        // This tests aims to check the type infereence is consistent between indexing and search.
-        // Inference order is date, i64, u64, f64, bool.
         let mut schema_builder = Schema::builder();
         let json_field = schema_builder.add_json_field("json", STORED | TEXT);
         let schema = schema_builder.build();
         let json_val: serde_json::Value = serde_json::from_str(
-            r#"{
+                r#"{
             "signed": 2,
             "float": 2.0,
             "unsigned": 10000000000000,
             "date": "1985-04-12T23:20:50.52Z",
             "bool": true
         }"#,
-        )
-        .unwrap();
-        let doc = doc!(json_field=>json_val);
+            )
+            .unwrap();
+        let doc = doc!(json_field => json_val);
         let index = Index::create_in_ram(schema);
         let mut writer = index.writer_for_tests().unwrap();
         writer.add_document(doc).unwrap();
@@ -970,9 +862,9 @@ pub mod tests {
         let get_doc_ids = |user_input_literal: UserInputLiteral| {
             let query_parser = crate::query::QueryParser::for_index(&index, Vec::new());
             let query = query_parser
-                .build_query_from_user_input_ast(UserInputAst::from(UserInputLeaf::Literal(
-                    user_input_literal,
-                )))
+                .build_query_from_user_input_ast(
+                    UserInputAst::from(UserInputLeaf::Literal(user_input_literal)),
+                )
                 .unwrap();
             searcher
                 .search(&query, &TEST_COLLECTOR_WITH_SCORE)
@@ -1030,17 +922,20 @@ pub mod tests {
             assert_eq!(get_doc_ids(user_input_literal), vec![DocAddress::new(0, 0)]);
         }
     }
-
     #[test]
     fn test_doc_macro() {
         let mut schema_builder = Schema::builder();
         let text_field = schema_builder.add_text_field("text", TEXT);
         let other_text_field = schema_builder.add_text_field("text2", TEXT);
-        let document = doc!(text_field => "tantivy",
-                            text_field => "some other value",
-                            other_text_field => "short");
+        let document = doc!(
+            text_field => "tantivy", text_field => "some other value", other_text_field
+            => "short"
+        );
         assert_eq!(document.len(), 3);
-        let values: Vec<OwnedValue> = document.get_all(text_field).map(OwnedValue::from).collect();
+        let values: Vec<OwnedValue> = document
+            .get_all(text_field)
+            .map(OwnedValue::from)
+            .collect();
         assert_eq!(values.len(), 2);
         assert_eq!(values[0].as_ref().as_str(), Some("tantivy"));
         assert_eq!(values[1].as_ref().as_str(), Some("some other value"));
@@ -1051,7 +946,6 @@ pub mod tests {
         assert_eq!(values.len(), 1);
         assert_eq!(values[0].as_ref().as_str(), Some("short"));
     }
-
     #[test]
     fn test_wrong_fast_field_type() -> crate::Result<()> {
         let mut schema_builder = Schema::builder();
@@ -1061,12 +955,13 @@ pub mod tests {
         schema_builder.add_text_field("text", TEXT);
         schema_builder.add_u64_field("stored_int", STORED);
         let schema = schema_builder.build();
-
         let index = Index::create_in_ram(schema);
         let mut index_writer: IndexWriter = index.writer_for_tests()?;
         {
-            let document =
-                doc!(fast_field_unsigned => 4u64, fast_field_signed=>4i64, fast_field_float=>4f64);
+            let document = doc!(
+                fast_field_unsigned => 4u64, fast_field_signed => 4i64, fast_field_float
+                => 4f64
+            );
             index_writer.add_document(document)?;
             index_writer.commit()?;
         }
@@ -1095,14 +990,12 @@ pub mod tests {
             let fast_field_reader = fast_field_reader_opt.unwrap();
             assert_eq!(fast_field_reader.first(0), Some(4u64))
         }
-
         {
             let fast_field_reader_res = segment_reader.fast_fields().i64("signed");
             assert!(fast_field_reader_res.is_ok());
             let fast_field_reader = fast_field_reader_res.unwrap();
             assert_eq!(fast_field_reader.first(0), Some(4i64))
         }
-
         {
             let fast_field_reader_res = segment_reader.fast_fields().f64("float");
             assert!(fast_field_reader_res.is_ok());
@@ -1111,56 +1004,39 @@ pub mod tests {
         }
         Ok(())
     }
-
-    // motivated by #729
     #[test]
     fn test_update_via_delete_insert() -> crate::Result<()> {
         use crate::collector::Count;
         use crate::index::SegmentId;
         use crate::indexer::NoMergePolicy;
         use crate::query::AllQuery;
-
         const DOC_COUNT: u64 = 2u64;
-
         let mut schema_builder = SchemaBuilder::default();
         let id = schema_builder.add_u64_field("id", INDEXED);
         let schema = schema_builder.build();
-
         let index = Index::create_in_ram(schema);
         let index_reader = index.reader()?;
-
         let mut index_writer: IndexWriter = index.writer_for_tests()?;
         index_writer.set_merge_policy(Box::new(NoMergePolicy));
-
         for doc_id in 0u64..DOC_COUNT {
             index_writer.add_document(doc!(id => doc_id))?;
         }
         index_writer.commit()?;
-
         index_reader.reload()?;
         let searcher = index_reader.searcher();
-
-        assert_eq!(
-            searcher.search(&AllQuery, &Count).unwrap(),
-            DOC_COUNT as usize
-        );
-
-        // update the 10 elements by deleting and re-adding
+        assert_eq!(searcher.search(& AllQuery, & Count).unwrap(), DOC_COUNT as usize);
         for doc_id in 0u64..DOC_COUNT {
             index_writer.delete_term(Term::from_field_u64(id, doc_id));
             index_writer.commit()?;
             index_reader.reload()?;
-            index_writer.add_document(doc!(id =>  doc_id))?;
+            index_writer.add_document(doc!(id => doc_id))?;
             index_writer.commit()?;
             index_reader.reload()?;
             let searcher = index_reader.searcher();
-            // The number of document should be stable.
             assert_eq!(
-                searcher.search(&AllQuery, &Count).unwrap(),
-                DOC_COUNT as usize
+                searcher.search(& AllQuery, & Count).unwrap(), DOC_COUNT as usize
             );
         }
-
         index_reader.reload()?;
         let searcher = index_reader.searcher();
         let segment_ids: Vec<SegmentId> = searcher
@@ -1171,10 +1047,9 @@ pub mod tests {
         index_writer.merge(&segment_ids).wait()?;
         index_reader.reload()?;
         let searcher = index_reader.searcher();
-        assert_eq!(searcher.search(&AllQuery, &Count)?, DOC_COUNT as usize);
+        assert_eq!(searcher.search(& AllQuery, & Count) ?, DOC_COUNT as usize);
         Ok(())
     }
-
     #[test]
     fn test_validate_checksum() -> crate::Result<()> {
         let mut builder = Schema::builder();
@@ -1188,48 +1063,39 @@ pub mod tests {
             writer.add_document(doc!(body => "boo"))?;
         }
         writer.commit()?;
-        assert!(index.validate_checksum()?.is_empty());
-
-        // delete few docs
+        assert!(index.validate_checksum() ?.is_empty());
         writer.delete_term(Term::from_field_text(body, "foo"));
         writer.commit()?;
         let segment_ids = index.searchable_segment_ids()?;
         writer.merge(&segment_ids).wait()?;
-        assert!(index.validate_checksum()?.is_empty());
+        assert!(index.validate_checksum() ?.is_empty());
         Ok(())
     }
-
     #[test]
     fn test_datetime() {
         let now = OffsetDateTime::now_utc();
-
         let dt = DateTime::from_utc(now).into_utc();
         assert_eq!(dt.to_ordinal_date(), now.to_ordinal_date());
         assert_eq!(dt.to_hms_micro(), now.to_hms_micro());
-        // We store nanosecond level precision.
         assert_eq!(dt.nanosecond(), now.nanosecond());
-
         let dt = DateTime::from_timestamp_secs(now.unix_timestamp()).into_utc();
         assert_eq!(dt.to_ordinal_date(), now.to_ordinal_date());
         assert_eq!(dt.to_hms(), now.to_hms());
-        // Constructed from a second precision.
         assert_ne!(dt.to_hms_micro(), now.to_hms_micro());
-
-        let dt =
-            DateTime::from_timestamp_micros((now.unix_timestamp_nanos() / 1_000) as i64).into_utc();
+        let dt = DateTime::from_timestamp_micros(
+                (now.unix_timestamp_nanos() / 1_000) as i64,
+            )
+            .into_utc();
         assert_eq!(dt.to_ordinal_date(), now.to_ordinal_date());
         assert_eq!(dt.to_hms_micro(), now.to_hms_micro());
-
-        let dt_from_ts_nanos =
-            OffsetDateTime::from_unix_timestamp_nanos(1492432621123456789).unwrap();
+        let dt_from_ts_nanos = OffsetDateTime::from_unix_timestamp_nanos(
+                1492432621123456789,
+            )
+            .unwrap();
         let offset_dt = DateTime::from_utc(dt_from_ts_nanos).into_utc();
-        assert_eq!(
-            dt_from_ts_nanos.to_ordinal_date(),
-            offset_dt.to_ordinal_date()
-        );
+        assert_eq!(dt_from_ts_nanos.to_ordinal_date(), offset_dt.to_ordinal_date());
         assert_eq!(dt_from_ts_nanos.to_hms_micro(), offset_dt.to_hms_micro());
     }
-
     #[test]
     fn test_json_number_ambiguity() {
         let mut schema_builder = Schema::builder();

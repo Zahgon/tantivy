@@ -1,8 +1,6 @@
 use regex::Regex;
-
 use super::{Token, TokenStream, Tokenizer};
 use crate::TantivyError;
-
 /// Tokenize the text by using a regex pattern to split.
 ///
 /// Each match of the regex emits a distinct token, empty tokens will not be emitted. Anchors such
@@ -45,81 +43,45 @@ use crate::TantivyError;
 /// }
 /// assert!(stream.next().is_none());
 /// ```
-
 #[derive(Clone)]
 pub struct RegexTokenizer {
     regex: Regex,
     token: Token,
 }
-
 impl RegexTokenizer {
     /// Creates a new RegexTokenizer.
     pub fn new(regex_pattern: &str) -> crate::Result<RegexTokenizer> {
-        Regex::new(regex_pattern)
-            .map_err(|_| TantivyError::InvalidArgument(regex_pattern.to_owned()))
-            .map(|regex| Self {
-                regex,
-                token: Token::default(),
-            })
+        panic!("STUB: not implemented");
     }
 }
-
 impl Tokenizer for RegexTokenizer {
     type TokenStream<'a> = RegexTokenStream<'a>;
     fn token_stream<'a>(&'a mut self, text: &'a str) -> RegexTokenStream<'a> {
-        self.token.reset();
-        RegexTokenStream {
-            regex: self.regex.clone(),
-            text,
-            token: &mut self.token,
-            cursor: 0,
-        }
+        panic!("STUB: not implemented");
     }
 }
-
 pub struct RegexTokenStream<'a> {
     regex: Regex,
     text: &'a str,
     token: &'a mut Token,
     cursor: usize,
 }
-
 impl TokenStream for RegexTokenStream<'_> {
     fn advance(&mut self) -> bool {
-        let Some(regex_match) = self.regex.find(self.text) else {
-            return false;
-        };
-        if regex_match.as_str().is_empty() {
-            return false;
-        }
-        self.token.text.clear();
-        self.token.text.push_str(regex_match.as_str());
-
-        self.token.offset_from = self.cursor + regex_match.start();
-        self.cursor += regex_match.end();
-        self.token.offset_to = self.cursor;
-
-        self.token.position = self.token.position.wrapping_add(1);
-
-        self.text = &self.text[regex_match.end()..];
-        true
+        panic!("STUB: not implemented");
     }
-
     fn token(&self) -> &Token {
-        self.token
+        panic!("STUB: not implemented");
     }
-
     fn token_mut(&mut self) -> &mut Token {
-        self.token
+        panic!("STUB: not implemented");
     }
 }
-
 #[cfg(test)]
 mod tests {
     use crate::tokenizer::regex_tokenizer::RegexTokenizer;
     use crate::tokenizer::tests::assert_token;
     use crate::tokenizer::{TextAnalyzer, Token};
-
     #[test]
     fn test_regex_tokenizer() {
         let tokens = token_stream_helper("'aaa' bbb 'ccc' 'ddd'", r"'(?:\w*)'");
@@ -128,19 +90,16 @@ mod tests {
         assert_token(&tokens[1], 1, "'ccc'", 10, 15);
         assert_token(&tokens[2], 2, "'ddd'", 16, 21);
     }
-
     #[test]
     fn test_regexp_tokenizer_no_match_on_input_data() {
         let tokens = token_stream_helper("aaa", r"'(?:\w*)'");
         assert_eq!(tokens.len(), 0);
     }
-
     #[test]
     fn test_regexp_tokenizer_no_input_data() {
         let tokens = token_stream_helper("", r"'(?:\w*)'");
         assert_eq!(tokens.len(), 0);
     }
-
     #[test]
     fn test_regexp_tokenizer_error_on_invalid_regex() {
         let tokenizer = RegexTokenizer::new(r"\@(");
@@ -150,7 +109,6 @@ mod tests {
             "An invalid argument was passed: '\\@('"
         );
     }
-
     fn token_stream_helper(text: &str, pattern: &str) -> Vec<Token> {
         let r = RegexTokenizer::new(pattern).unwrap();
         let mut a = TextAnalyzer::from(r);

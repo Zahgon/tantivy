@@ -1,10 +1,7 @@
 use std::fmt::Debug;
-
 use serde::{Deserialize, Serialize};
-
 use super::*;
 use crate::aggregation::*;
-
 /// A single-value metric aggregation that counts the number of values that are
 /// extracted from the aggregated documents.
 /// See [super::SingleMetricResult] for return value.
@@ -28,39 +25,33 @@ pub struct CountAggregation {
     #[serde(default, deserialize_with = "deserialize_option_f64")]
     pub missing: Option<f64>,
 }
-
 impl CountAggregation {
     /// Creates a new [`CountAggregation`] instance from a field name.
     pub fn from_field_name(field_name: String) -> Self {
-        Self {
-            field: field_name,
-            missing: None,
-        }
+        panic!("STUB: not implemented");
     }
     /// Returns the field name the aggregation is computed on.
     pub fn field_name(&self) -> &str {
-        &self.field
+        panic!("STUB: not implemented");
     }
 }
-
 /// Intermediate result of the count aggregation that can be combined with other intermediate
 /// results.
 #[derive(Default, Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct IntermediateCount {
     stats: IntermediateStats,
 }
-
 impl IntermediateCount {
     /// Creates a new [`IntermediateCount`] instance from a [`SegmentStatsCollector`].
     pub(crate) fn from_stats(stats: IntermediateStats) -> Self {
-        Self { stats }
+        panic!("STUB: not implemented");
     }
     /// Merges the other intermediate result into self.
     pub fn merge_fruits(&mut self, other: IntermediateCount) {
-        self.stats.merge_fruits(other.stats);
+        panic!("STUB: not implemented");
     }
     /// Computes the final count value.
     pub fn finalize(&self) -> Option<f64> {
-        Some(self.stats.finalize().count as f64)
+        panic!("STUB: not implemented");
     }
 }

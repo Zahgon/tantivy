@@ -1,9 +1,6 @@
 use std::io;
-
 use serde::{Deserialize, Serialize};
-
 use super::Compressor;
-
 /// Decompressor is deserialized from the doc store footer, when opening an index.
 #[derive(Clone, Debug, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Decompressor {
@@ -16,71 +13,33 @@ pub enum Decompressor {
     #[cfg(feature = "zstd-compression")]
     Zstd,
 }
-
 impl From<Compressor> for Decompressor {
     fn from(compressor: Compressor) -> Self {
-        match compressor {
-            Compressor::None => Decompressor::None,
-            #[cfg(feature = "lz4-compression")]
-            Compressor::Lz4 => Decompressor::Lz4,
-            #[cfg(feature = "zstd-compression")]
-            Compressor::Zstd(_) => Decompressor::Zstd,
-        }
+        panic!("STUB: not implemented");
     }
 }
-
 impl Decompressor {
     pub(crate) fn from_id(id: u8) -> Decompressor {
-        match id {
-            0 => Decompressor::None,
-            #[cfg(feature = "lz4-compression")]
-            1 => Decompressor::Lz4,
-            #[cfg(feature = "zstd-compression")]
-            4 => Decompressor::Zstd,
-            _ => panic!("unknown compressor id {id:?}"),
-        }
+        panic!("STUB: not implemented");
     }
-
     pub(crate) fn get_id(&self) -> u8 {
-        match self {
-            Self::None => 0,
-            #[cfg(feature = "lz4-compression")]
-            Self::Lz4 => 1,
-            #[cfg(feature = "zstd-compression")]
-            Self::Zstd => 4,
-        }
+        panic!("STUB: not implemented");
     }
-
     pub(crate) fn decompress(&self, compressed_block: &[u8]) -> io::Result<Vec<u8>> {
-        let mut decompressed_block = vec![];
-        self.decompress_into(compressed_block, &mut decompressed_block)?;
-        Ok(decompressed_block)
+        panic!("STUB: not implemented");
     }
-
     #[inline]
     pub(crate) fn decompress_into(
         &self,
         compressed: &[u8],
         decompressed: &mut Vec<u8>,
     ) -> io::Result<()> {
-        match self {
-            Self::None => {
-                decompressed.clear();
-                decompressed.extend_from_slice(compressed);
-                Ok(())
-            }
-            #[cfg(feature = "lz4-compression")]
-            Self::Lz4 => super::compression_lz4_block::decompress(compressed, decompressed),
-            #[cfg(feature = "zstd-compression")]
-            Self::Zstd => super::compression_zstd_block::decompress(compressed, decompressed),
-        }
+        panic!("STUB: not implemented");
     }
 }
-
 #[cfg(test)]
 mod tests {
     use super::*;
-
     #[test]
     fn compressor_decompressor_id_test() {
         assert_eq!(Decompressor::from(Compressor::None), Decompressor::None);
@@ -88,8 +47,7 @@ mod tests {
         assert_eq!(Decompressor::from(Compressor::Lz4), Decompressor::Lz4);
         #[cfg(feature = "zstd-compression")]
         assert_eq!(
-            Decompressor::from(Compressor::Zstd(Default::default())),
-            Decompressor::Zstd
+            Decompressor::from(Compressor::Zstd(Default::default())), Decompressor::Zstd
         );
     }
 }

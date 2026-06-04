@@ -2,7 +2,6 @@ use super::Collector;
 use crate::collector::SegmentCollector;
 use crate::query::Weight;
 use crate::{DocId, Score, SegmentOrdinal, SegmentReader};
-
 /// `CountCollector` collector only counts how many
 /// documents match the query.
 ///
@@ -35,65 +34,52 @@ use crate::{DocId, Score, SegmentOrdinal, SegmentReader};
 /// assert_eq!(count, 2);
 /// ```
 pub struct Count;
-
 impl Collector for Count {
     type Fruit = usize;
-
     type Child = SegmentCountCollector;
-
     fn for_segment(
         &self,
         _: SegmentOrdinal,
         _: &SegmentReader,
     ) -> crate::Result<SegmentCountCollector> {
-        Ok(SegmentCountCollector::default())
+        panic!("STUB: not implemented");
     }
-
     fn requires_scoring(&self) -> bool {
-        false
+        panic!("STUB: not implemented");
     }
-
     fn merge_fruits(&self, segment_counts: Vec<usize>) -> crate::Result<usize> {
-        Ok(segment_counts.into_iter().sum())
+        panic!("STUB: not implemented");
     }
-
     fn collect_segment(
         &self,
         weight: &dyn Weight,
         _segment_ord: u32,
         reader: &SegmentReader,
     ) -> crate::Result<usize> {
-        Ok(weight.count(reader)? as usize)
+        panic!("STUB: not implemented");
     }
 }
-
 #[derive(Default)]
 pub struct SegmentCountCollector {
     count: usize,
 }
-
 impl SegmentCollector for SegmentCountCollector {
     type Fruit = usize;
-
     fn collect(&mut self, _: DocId, _: Score) {
-        self.count += 1;
+        panic!("STUB: not implemented");
     }
-
     fn harvest(self) -> usize {
-        self.count
+        panic!("STUB: not implemented");
     }
 }
-
 #[cfg(test)]
 mod tests {
     use super::{Count, SegmentCountCollector};
     use crate::collector::{Collector, SegmentCollector};
-
     #[test]
     fn test_count_collect_does_not_requires_scoring() {
-        assert!(!Count.requires_scoring());
+        assert!(! Count.requires_scoring());
     }
-
     #[test]
     fn test_segment_count_collector() {
         {

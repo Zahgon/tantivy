@@ -1,5 +1,4 @@
 use std::slice;
-
 /// Enum describing each component of a tantivy segment.
 ///
 /// Each component is stored in its own file,
@@ -27,19 +26,9 @@ pub enum SegmentComponent {
     /// (It was representing deleted docs but changed to represent alive docs from v0.17)
     Delete,
 }
-
 impl SegmentComponent {
     /// Iterates through the components.
     pub fn iterator() -> slice::Iter<'static, SegmentComponent> {
-        static SEGMENT_COMPONENTS: [SegmentComponent; 7] = [
-            SegmentComponent::Postings,
-            SegmentComponent::Positions,
-            SegmentComponent::FastFields,
-            SegmentComponent::FieldNorms,
-            SegmentComponent::Terms,
-            SegmentComponent::Store,
-            SegmentComponent::Delete,
-        ];
-        SEGMENT_COMPONENTS.iter()
+        panic!("STUB: not implemented");
     }
 }

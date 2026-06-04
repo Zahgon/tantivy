@@ -21,17 +21,14 @@
 //! - [DateHistogram](DateHistogramAggregationReq)
 //! - [Range](RangeAggregation)
 //! - [Terms](TermsAggregation)
-
 mod composite;
 mod filter;
 mod histogram;
 mod range;
 mod term_agg;
 mod term_missing_agg;
-
 use std::collections::HashMap;
 use std::fmt;
-
 pub use composite::*;
 pub use filter::*;
 pub use histogram::*;
@@ -39,7 +36,6 @@ pub use range::*;
 use serde::{de, Deserialize, Deserializer, Serialize, Serializer};
 pub use term_agg::*;
 pub use term_missing_agg::*;
-
 /// Order for buckets in a bucket aggregation.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize, Default)]
 pub enum Order {
@@ -51,7 +47,6 @@ pub enum Order {
     #[default]
     Desc,
 }
-
 #[derive(Clone, Debug, PartialEq)]
 /// Order property by which to apply the order
 #[derive(Default)]
@@ -66,27 +61,16 @@ pub enum OrderTarget {
     /// Only single value metrics are supported currently
     SubAggregation(String),
 }
-
 impl From<&str> for OrderTarget {
     fn from(val: &str) -> Self {
-        match val {
-            "_key" => OrderTarget::Key,
-            "_count" => OrderTarget::Count,
-            _ => OrderTarget::SubAggregation(val.to_string()),
-        }
+        panic!("STUB: not implemented");
     }
 }
-
 impl fmt::Display for OrderTarget {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        match self {
-            OrderTarget::Key => f.write_str("_key"),
-            OrderTarget::Count => f.write_str("_count"),
-            OrderTarget::SubAggregation(agg) => agg.fmt(f),
-        }
+        panic!("STUB: not implemented");
     }
 }
-
 /// Set the order. target is either "_count", "_key", or the name of
 /// a metric sub_aggregation.
 ///
@@ -103,106 +87,44 @@ pub struct CustomOrder {
     /// The order asc or desc
     pub order: Order,
 }
-
 impl Serialize for CustomOrder {
     fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
-    where S: Serializer {
-        let map: HashMap<String, Order> =
-            std::iter::once((self.target.to_string(), self.order)).collect();
-        map.serialize(serializer)
+    where
+        S: Serializer,
+    {
+        panic!("STUB: not implemented");
     }
 }
-
 impl<'de> Deserialize<'de> for CustomOrder {
     fn deserialize<D>(deserializer: D) -> Result<CustomOrder, D::Error>
-    where D: Deserializer<'de> {
-        let value = serde_json::Value::deserialize(deserializer)?;
-        let return_err = |message, val: serde_json::Value| {
-            de::Error::custom(format!(
-                "{}, but got {}",
-                message,
-                serde_json::to_string(&val).unwrap()
-            ))
-        };
-
-        match value {
-            serde_json::Value::Object(map) => {
-                if map.len() != 1 {
-                    return Err(return_err(
-                        "expected exactly one key-value pair in the order map",
-                        map.into(),
-                    ));
-                }
-
-                let (key, value) = map.into_iter().next().unwrap();
-                let order = serde_json::from_value(value).map_err(de::Error::custom)?;
-
-                Ok(CustomOrder {
-                    target: key.as_str().into(),
-                    order,
-                })
-            }
-            serde_json::Value::Array(arr) => {
-                if arr.is_empty() {
-                    return Err(return_err("unexpected empty array in order", arr.into()));
-                }
-                if arr.len() != 1 {
-                    return Err(return_err(
-                        "only one sort order supported currently",
-                        arr.into(),
-                    ));
-                }
-                let entry = arr.into_iter().next().unwrap();
-                let map = entry
-                    .as_object()
-                    .ok_or_else(|| return_err("expected object as sort order", entry.clone()))?;
-                let (key, value) = map.into_iter().next().ok_or_else(|| {
-                    return_err(
-                        "expected exactly one key-value pair in the order map",
-                        entry.clone(),
-                    )
-                })?;
-                let order = serde_json::from_value(value.clone()).map_err(de::Error::custom)?;
-
-                Ok(CustomOrder {
-                    target: key.as_str().into(),
-                    order,
-                })
-            }
-            _ => Err(return_err(
-                "unexpected type, expected an object or array",
-                value,
-            )),
-        }
+    where
+        D: Deserializer<'de>,
+    {
+        panic!("STUB: not implemented");
     }
 }
-
 #[test]
 fn custom_order_serde_test() {
     let order = CustomOrder {
         target: OrderTarget::Key,
         order: Order::Desc,
     };
-
     let order_str = serde_json::to_string(&order).unwrap();
     assert_eq!(order_str, "{\"_key\":\"desc\"}");
     let order_deser = serde_json::from_str(&order_str).unwrap();
-
     assert_eq!(order, order_deser);
-    let order_deser: CustomOrder = serde_json::from_str("[{\"_key\":\"desc\"}]").unwrap();
+    let order_deser: CustomOrder = serde_json::from_str("[{\"_key\":\"desc\"}]")
+        .unwrap();
     assert_eq!(order, order_deser);
-
     let order_deser: serde_json::Result<CustomOrder> = serde_json::from_str("{}");
     assert!(order_deser.is_err());
-
     let order_deser: serde_json::Result<CustomOrder> = serde_json::from_str("[]");
-    assert!(order_deser
-        .unwrap_err()
-        .to_string()
-        .contains("unexpected empty array in order"));
-
-    let order_deser: serde_json::Result<CustomOrder> =
-        serde_json::from_str(r#"[{"_key":"desc"},{"_key":"desc"}]"#);
+    assert!(
+        order_deser.unwrap_err().to_string().contains("unexpected empty array in order")
+    );
+    let order_deser: serde_json::Result<CustomOrder> = serde_json::from_str(
+        r#"[{"_key":"desc"},{"_key":"desc"}]"#,
+    );
     assert_eq!(
         order_deser.unwrap_err().to_string(),
         r#"only one sort order supported currently, but got [{"_key":"desc"},{"_key":"desc"}]"#

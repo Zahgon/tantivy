@@ -1,9 +1,6 @@
 use std::collections::BTreeMap;
-
 use serde::{Deserialize, Serialize};
-
 use crate::schema::OwnedValue;
-
 /// Internal representation of a document used for JSON
 /// serialization.
 ///

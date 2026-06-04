@@ -20,18 +20,14 @@ mod code;
 mod reader;
 mod serializer;
 mod writer;
-
 use self::code::{fieldnorm_to_id, id_to_fieldnorm};
 pub use self::reader::{FieldNormReader, FieldNormReaders};
 pub use self::serializer::FieldNormsSerializer;
 pub use self::writer::FieldNormsWriter;
-
 #[cfg(test)]
 mod tests {
     use std::path::Path;
-
     use once_cell::sync::Lazy;
-
     use crate::directory::{CompositeFile, Directory, RamDirectory, WritePtr};
     use crate::fieldnorm::{FieldNormReader, FieldNormsSerializer, FieldNormsWriter};
     use crate::query::{EnableScoring, Query, TermQuery};
@@ -39,26 +35,29 @@ mod tests {
         Field, IndexRecordOption, Schema, TextFieldIndexing, TextOptions, STORED, TEXT,
     };
     use crate::{Index, Term, TERMINATED};
-
     pub static SCHEMA: Lazy<Schema> = Lazy::new(|| {
         let mut schema_builder = Schema::builder();
         schema_builder.add_text_field("field", STORED);
         schema_builder.add_text_field("txt_field", TEXT);
-        schema_builder.add_text_field(
-            "str_field",
-            TextOptions::default().set_indexing_options(
-                TextFieldIndexing::default()
-                    .set_index_option(IndexRecordOption::Basic)
-                    .set_fieldnorms(false),
-            ),
-        );
+        schema_builder
+            .add_text_field(
+                "str_field",
+                TextOptions::default()
+                    .set_indexing_options(
+                        TextFieldIndexing::default()
+                            .set_index_option(IndexRecordOption::Basic)
+                            .set_fieldnorms(false),
+                    ),
+            );
         schema_builder.build()
     });
-
     pub static FIELD: Lazy<Field> = Lazy::new(|| SCHEMA.get_field("field").unwrap());
-    pub static TXT_FIELD: Lazy<Field> = Lazy::new(|| SCHEMA.get_field("txt_field").unwrap());
-    pub static STR_FIELD: Lazy<Field> = Lazy::new(|| SCHEMA.get_field("str_field").unwrap());
-
+    pub static TXT_FIELD: Lazy<Field> = Lazy::new(|| {
+        SCHEMA.get_field("txt_field").unwrap()
+    });
+    pub static STR_FIELD: Lazy<Field> = Lazy::new(|| {
+        SCHEMA.get_field("str_field").unwrap()
+    });
     #[test]
     #[should_panic(expected = "Cannot register a given fieldnorm twice")]
     pub fn test_should_panic_when_recording_fieldnorm_twice_for_same_doc() {
@@ -66,7 +65,6 @@ mod tests {
         fieldnorm_writers.record(0u32, *TXT_FIELD, 5);
         fieldnorm_writers.record(0u32, *TXT_FIELD, 3);
     }
-
     #[test]
     pub fn test_fieldnorm() -> crate::Result<()> {
         let path = Path::new("test");
@@ -82,8 +80,8 @@ mod tests {
         let file = directory.open_read(path)?;
         {
             let fields_composite = CompositeFile::open(&file)?;
-            assert!(fields_composite.open_read(*FIELD).is_none());
-            assert!(fields_composite.open_read(*STR_FIELD).is_none());
+            assert!(fields_composite.open_read(* FIELD).is_none());
+            assert!(fields_composite.open_read(* STR_FIELD).is_none());
             let data = fields_composite.open_read(*TXT_FIELD).unwrap();
             let fieldnorm_reader = FieldNormReader::open(data)?;
             assert_eq!(fieldnorm_reader.fieldnorm(0u32), 0u32);
@@ -93,7 +91,6 @@ mod tests {
         }
         Ok(())
     }
-
     #[test]
     fn test_fieldnorm_disabled() -> crate::Result<()> {
         let mut schema_builder = Schema::builder();
@@ -103,8 +100,8 @@ mod tests {
         let schema = schema_builder.build();
         let index = Index::create_in_ram(schema);
         let mut writer = index.writer_for_tests()?;
-        writer.add_document(doc!(text=>"hello"))?;
-        writer.add_document(doc!(text=>"hello hello hello"))?;
+        writer.add_document(doc!(text => "hello"))?;
+        writer.add_document(doc!(text => "hello hello hello"))?;
         writer.commit()?;
         let reader = index.reader()?;
         let searcher = reader.searcher();
@@ -122,7 +119,6 @@ mod tests {
         assert_eq!(scorer.advance(), TERMINATED);
         Ok(())
     }
-
     #[test]
     fn test_fieldnorm_enabled() -> crate::Result<()> {
         let mut schema_builder = Schema::builder();
@@ -132,8 +128,8 @@ mod tests {
         let schema = schema_builder.build();
         let index = Index::create_in_ram(schema);
         let mut writer = index.writer_for_tests()?;
-        writer.add_document(doc!(text=>"hello"))?;
-        writer.add_document(doc!(text=>"hello hello hello"))?;
+        writer.add_document(doc!(text => "hello"))?;
+        writer.add_document(doc!(text => "hello hello hello"))?;
         writer.commit()?;
         let reader = index.reader()?;
         let searcher = reader.searcher();

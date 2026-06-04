@@ -1,32 +1,20 @@
 use std::collections::HashSet;
 use std::ops::Deref;
-
 use crate::index::SegmentId;
 use crate::{Inventory, Opstamp, TrackedObject};
-
 #[derive(Default)]
 pub(crate) struct MergeOperationInventory(Inventory<InnerMergeOperation>);
-
 impl Deref for MergeOperationInventory {
     type Target = Inventory<InnerMergeOperation>;
-
     fn deref(&self) -> &Self::Target {
-        &self.0
+        panic!("STUB: not implemented");
     }
 }
-
 impl MergeOperationInventory {
     pub fn segment_in_merge(&self) -> HashSet<SegmentId> {
-        let mut segment_in_merge = HashSet::default();
-        for merge_op in self.list() {
-            for &segment_id in &merge_op.segment_ids {
-                segment_in_merge.insert(segment_id);
-            }
-        }
-        segment_in_merge
+        panic!("STUB: not implemented");
     }
 }
-
 /// A `MergeOperation` has two roles.
 /// It carries all of the information required to describe a merge:
 /// - `target_opstamp` is the opstamp up to which we want to consume the delete queue and reflect
@@ -43,35 +31,25 @@ impl MergeOperationInventory {
 pub struct MergeOperation {
     inner: TrackedObject<InnerMergeOperation>,
 }
-
 pub(crate) struct InnerMergeOperation {
     target_opstamp: Opstamp,
     segment_ids: Vec<SegmentId>,
 }
-
 impl MergeOperation {
     pub(crate) fn new(
         inventory: &MergeOperationInventory,
         target_opstamp: Opstamp,
         segment_ids: Vec<SegmentId>,
     ) -> MergeOperation {
-        let inner_merge_operation = InnerMergeOperation {
-            target_opstamp,
-            segment_ids,
-        };
-        MergeOperation {
-            inner: inventory.track(inner_merge_operation),
-        }
+        panic!("STUB: not implemented");
     }
-
     /// Returns the opstamp up to which we want to consume the delete queue and reflect their
     /// deletes.
     pub fn target_opstamp(&self) -> Opstamp {
-        self.inner.target_opstamp
+        panic!("STUB: not implemented");
     }
-
     /// Returns the list of segment to be merged.
     pub fn segment_ids(&self) -> &[SegmentId] {
-        &self.inner.segment_ids[..]
+        panic!("STUB: not implemented");
     }
 }
